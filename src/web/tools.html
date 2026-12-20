@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Gohan · 工具</title>
+    <link rel="stylesheet" href="/brand.css" />
+    <link rel="stylesheet" href="/wiki.css" />
+    <link rel="stylesheet" href="/layer.css" />
+  </head>
+  <body>
+    <div class="wrap">
+      <div id="home">
+        <header class="pagehead">
+          <div><h1>工具</h1><div class="sub">在对话里说一句就能用；连接和授权在左下角的「设置」里</div></div>
+        </header>
+        <div class="grid3" id="services" aria-label="服务"></div>
+        <h2>从 Chrome 发来、还没处理的网页</h2>
+        <div class="col" id="clips"></div>
+        <p class="dim" style="font-size: 14px; margin-top: 28px">邮件、网页这些别人的内容不会写进你的烂笔头，只记你在对话里说过什么。</p>
+      </div>
+      <main id="view" hidden></main>
+    </div>
+    <div class="toast" id="toast"><span id="toastMsg"></span><button id="toastUndo">撤销</button></div>
+    <script type="module" src="/nav.js"></script>
+    <script type="module" src="/tools.js"></script>
+  </body>
+</html>

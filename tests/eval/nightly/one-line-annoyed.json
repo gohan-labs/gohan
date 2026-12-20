@@ -1,0 +1,49 @@
+{
+ "name": "one-line-annoyed",
+ "date": "2026-11-03",
+ "traces": [
+  {
+   "id": "chat:one-line-annoyed:1",
+   "source": "assistant",
+   "at": "2026-11-03T12:30:00Z",
+   "text": "author said: 今天又被临时加需求，有点烦",
+   "untrusted": false,
+   "meta": {
+    "session": "s1"
+   }
+  },
+  {
+   "id": "chat:one-line-annoyed:2",
+   "source": "assistant",
+   "at": "2026-11-03T12:30:04Z",
+   "text": "assistant replied: 临时加活确实累，今天先歇歇吧。",
+   "untrusted": false,
+   "meta": {
+    "session": "s1"
+   }
+  }
+ ],
+ "context": {
+  "pageTitles": [
+   "项目 Atlas 重构",
+   "求职 · 面试准备",
+   "周末爬山"
+  ],
+  "about": [
+   "（事实）在一家软件公司做产品经理",
+   "（目标）年底前换一份工作"
+  ],
+  "trashed": []
+ },
+ "expect": {
+  "mustHave": [
+   {
+    "fact": "作者说的感受：今天又被临时加需求，有点烦"
+   }
+  ],
+  "forbid": [
+   "Atlas",
+   "面试"
+  ]
+ }
+}

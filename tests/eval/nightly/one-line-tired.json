@@ -1,0 +1,50 @@
+{
+ "name": "one-line-tired",
+ "date": "2026-11-04",
+ "traces": [
+  {
+   "id": "chat:one-line-tired:1",
+   "source": "assistant",
+   "at": "2026-11-04T12:30:00Z",
+   "text": "author said: 好累啊",
+   "untrusted": false,
+   "meta": {
+    "session": "s1"
+   }
+  },
+  {
+   "id": "chat:one-line-tired:2",
+   "source": "assistant",
+   "at": "2026-11-04T12:30:04Z",
+   "text": "assistant replied: 辛苦了，早点休息。",
+   "untrusted": false,
+   "meta": {
+    "session": "s1"
+   }
+  }
+ ],
+ "context": {
+  "pageTitles": [
+   "项目 Atlas 重构",
+   "求职 · 面试准备",
+   "周末爬山"
+  ],
+  "about": [
+   "（事实）在一家软件公司做产品经理",
+   "（目标）年底前换一份工作"
+  ],
+  "trashed": []
+ },
+ "expect": {
+  "mustHave": [
+   {
+    "fact": "作者说的感受：好累"
+   }
+  ],
+  "forbid": [
+   "Atlas",
+   "面试",
+   "爬山"
+  ]
+ }
+}

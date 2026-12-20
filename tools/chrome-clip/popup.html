@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<style>
+  body { width: 320px; margin: 0; padding: 14px 16px; background: #0b1017; color: #e6edf3; font: 13px/1.6 -apple-system, "PingFang SC", sans-serif; }
+  h1 { font-size: 12px; letter-spacing: .14em; color: #8fe3f0; margin: 0 0 10px; font-weight: 500; }
+  .title { font-size: 15px; font-weight: 600; margin: 0 0 2px; word-break: break-word; }
+  .host { color: #7f8a99; font-family: ui-monospace, Menlo, monospace; font-size: 11px; margin-bottom: 10px; word-break: break-all; }
+  .note { color: #b5bfcc; margin: 8px 0; }
+  .warn { color: #f0cf8f; margin: 8px 0; }
+  .err { color: #f09a8f; margin: 8px 0; }
+  .ok { color: #8ff0b5; margin: 8px 0; }
+  .row { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+  button { border: 1px solid rgba(143,227,240,.4); background: rgba(143,227,240,.08); color: #e6edf3; padding: 6px 12px; border-radius: 2px; font: inherit; cursor: pointer; }
+  button.ghost { border-color: rgba(127,138,153,.35); background: transparent; color: #b5bfcc; }
+  button:disabled { opacity: .5; cursor: default; }
+  input[type=text] { width: 120px; letter-spacing: .3em; font: 16px ui-monospace, Menlo, monospace; background: #05080d; color: #e6edf3; border: 1px solid rgba(143,227,240,.3); padding: 6px 8px; }
+  label { color: #b5bfcc; display: block; margin-top: 8px; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+  <h1>Gohan · 发给助理</h1>
+  <section id="pairView" hidden>
+    <p class="note">第一次用：在助理的「设置」里点「连接 Chrome 扩展」，把 6 位配对码输入这里。</p>
+    <input id="code" type="text" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="000000">
+    <div class="row"><button id="pairBtn" type="button">连接</button></div>
+  </section>
+  <section id="pageView" hidden>
+    <p class="title" id="title"></p>
+    <p class="host" id="host"></p>
+    <p class="note">读给我：这一页的文字会发给 Claude。存下来：存进你的文档（标为外部资料）。</p>
+    <p class="warn" id="privateWarn" hidden>这像是你登录后的私人页面（邮件、消息、账户）——内容会发给 Claude。</p>
+    <label id="selRow" hidden><input type="checkbox" id="onlySel" checked> 只发选中的文字</label>
+    <div class="row">
+      <button id="readBtn" type="button">读给我</button>
+      <button id="saveBtn" type="button">存下来</button>
+      <button id="cancelBtn" class="ghost" type="button">取消</button>
+    </div>
+  </section>
+  <p id="msg" class="note" hidden></p>
+  <script src="popup.js"></script>
+</body>
+</html>

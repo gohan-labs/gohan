@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Gohan · 任务</title>
+    <link rel="stylesheet" href="/brand.css" />
+    <link rel="stylesheet" href="/layer.css" />
+  </head>
+  <body>
+    <div class="wrap">
+      <header class="pagehead">
+        <div><h1>任务</h1><div class="sub">在对话里交代，在这里跟进</div></div>
+        <button class="btn ghost" id="termBtn" type="button" aria-expanded="false" aria-controls="termBox">终端</button>
+      </header>
+      <div class="agents" id="agents" aria-live="polite"></div>
+      <section id="termBox" class="card" aria-label="终端" hidden></section>
+      <div class="grid3" style="margin-top: 28px">
+        <section class="col need" aria-labelledby="hNeed"><h2 id="hNeed">等你看</h2><div id="colNeed" class="col"></div></section>
+        <section class="col work" aria-labelledby="hRun"><h2 id="hRun">进行中</h2><div id="colRun" class="col"></div></section>
+        <section class="col" aria-labelledby="hDone"><h2 id="hDone">做完了</h2><div id="colDone" class="col"></div></section>
+      </div>
+      <h2>项目</h2>
+      <div class="projects" id="projects"></div>
+    </div>
+    <script type="module" src="/nav.js"></script>
+    <script type="module" src="/tasks.js"></script>
+  </body>
+</html>

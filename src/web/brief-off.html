@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Gohan · 核对项目说法</title>
+    <link rel="stylesheet" href="/brand.css" />
+    <style>
+      /* 核对项目说法 without REPO_PATH (docs/gohan/21 §5.7; author 2026-11-11: the author's own tool) */
+      :root { color-scheme: dark; }
+      body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.7 var(--sans); }
+      main { max-width: 640px; margin: 0 auto; padding: 48px 16px; display: flex; flex-direction: column; gap: 12px; }
+      h1 { font-size: 26px; font-weight: 500; margin: 0; }
+      p { margin: 0; color: var(--ink2); }
+      code { font-family: var(--mono); font-size: 14px; color: var(--ink); }
+      a { color: var(--work); }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>核对项目说法</h1>
+      <p>这是给口语练习用的工具：读一个代码项目，整理出关于它的说法，让你逐条确认或纠正。</p>
+      <p>这台电脑还没有开启它。需要先在 <code>.env</code> 里写 <code>REPO_PATH=你的项目的绝对路径</code>，再重启 Gohan。</p>
+      <p><a href="/connections">回到设置</a></p>
+    </main>
+    <script type="module" src="/nav.js"></script>
+  </body>
+</html>

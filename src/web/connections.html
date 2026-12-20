@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Gohan · 设置</title>
+    <link rel="stylesheet" href="/brand.css" />
+    <style>
+      [hidden] { display: none !important; }
+      /* 设置 (docs/gohan/21). Colours and fonts come from brand.css: orange = working / actions, ice blue = needs her.
+         Cards are a neutral panel — an ice surface made every card look like it needed her (21 §4). */
+      :root {
+        --page: var(--bg); --surface: rgba(var(--neutral-rgb), .04); --border: var(--line);
+        --text: var(--ink); --text-muted: var(--ink2); --text-faint: var(--ink3);
+        --action: var(--work); --needs-you: var(--need);
+        --t-flash: 1.6s; --e-flash: ease-out; /* a jump's highlight (21 §5.8) */
+        color-scheme: dark;
+      }
+      * { box-sizing: border-box; }
+      body { margin: 0; background: var(--page); color: var(--text); font: 16px/1.7 var(--sans); }
+      .layout { max-width: 1040px; margin: 0 auto; padding: 36px 16px 72px; display: grid; grid-template-columns: 180px minmax(0, 1fr); gap: 40px; }
+      main { min-width: 0; display: flex; flex-direction: column; gap: 40px; }
+      /* the section list: a column beside the page on wide screens, one scrolling row of tabs on narrow ones (21 §5.9) */
+      nav.toc { position: sticky; top: 72px; align-self: start; display: flex; flex-direction: column; gap: 2px; font-size: 14px; }
+      nav.toc a { color: var(--text-muted); text-decoration: none; padding: 6px 10px; border-left: 1px solid var(--line-soft); white-space: nowrap; }
+      nav.toc a:hover { color: var(--text); }
+      h1 { font-size: 28px; line-height: 1.3; font-weight: 500; margin: 0; }
+      h2 { font-size: 20px; line-height: 1.4; font-weight: 500; margin: 0; }
+      p { margin: 0; }
+      .muted { color: var(--text-muted); }
+      .notes { display: flex; flex-direction: column; gap: 4px; font-size: 14px; }
+      header.page { display: flex; flex-direction: column; gap: 10px; }
+      section.blk { display: flex; flex-direction: column; gap: 14px; scroll-margin-top: 72px; }
+      section.blk > .bh { display: flex; flex-direction: column; gap: 6px; }
+      .list { display: flex; flex-direction: column; gap: 14px; }
+      .group { font-size: 13px; color: var(--text-faint); margin-top: 4px; }
+      .card { background: var(--surface); border: 1px solid var(--border); border-radius: 2px; padding: 18px; display: flex; flex-direction: column; gap: 12px; scroll-margin-top: 72px; }
+      .card h2 { font-size: 17px; }
+      .head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+      /* status words (21 §4): ice only where she has to do something; optional and not connected is quiet grey */
+      .state { font-size: 14px; color: var(--text-faint); }
+      .state.ok { color: var(--text-muted); }
+      .state.ok::before { content: "✓ "; }
+      .state.need { color: var(--needs-you); }
+      .state.work { color: var(--action); }
+      /* 47 §1.2: an on/off switch — the state is the switch itself */
+      button.sw { min-width: 56px; padding: 6px 14px; border: 1px solid var(--border); background: var(--surface); color: var(--text-muted); border-radius: 999px; }
+      button.sw.on { border-color: var(--action); color: var(--action); font-weight: 600; }
+      button.sw:disabled { opacity: .5; cursor: default; }
+      .fields { display: flex; gap: 10px; flex-wrap: wrap; align-items: flex-end; }
+      .keyarea { display: flex; flex-direction: column; gap: 10px; }
+      details.purpose summary { cursor: pointer; color: var(--text-faint); font-size: 14px; }
+      details.purpose p { margin-top: 6px; font-size: 14px; }
+      label { display: flex; flex-direction: column; gap: 4px; font-size: 14px; color: var(--text-muted); flex: 1 1 220px; min-width: 0; }
+      label.region { flex: 0 1 150px; }
+      input { width: 100%; background: var(--page); color: var(--text); border: 1px solid var(--border); border-radius: 2px; padding: 9px 10px; font: inherit; }
+      a { color: var(--action); }
+      button { background: transparent; color: var(--action); border: 1px solid var(--action); border-radius: 2px; padding: 9px 16px; font: inherit; cursor: pointer; }
+      button:disabled { opacity: .5; cursor: default; }
+      button.quiet { color: var(--text-muted); border-color: var(--border); }
+      :focus-visible { outline: 2px solid var(--action); outline-offset: 2px; }
+      /* errors are something she has to act on: ice + words, never a second orange (21 §4) */
+      .alert { color: var(--needs-you); font-size: 14px; }
+      .done { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+      /* 项目授权 (docs/gohan/16 §3, §13 B5) */
+      label.opt { flex-direction: row; align-items: flex-start; gap: 8px; flex: 0 1 auto; color: var(--text); font-size: 15px; cursor: pointer; }
+      label.opt input { width: auto; margin: 5px 0 0; accent-color: var(--action); }
+      label.opt.off { color: var(--text-faint); cursor: default; }
+      .scope { display: flex; flex-direction: column; gap: 4px; }
+      /* docs/gohan/19 S2-3: the subscription tick, set apart above the projects */
+      .subscription { display: flex; flex-direction: column; gap: 6px; border: 1px solid var(--border); border-radius: 2px; padding: 12px; }
+      .subscription p { margin: 0; }
+      .plist { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+      .plist li { border-top: 1px solid var(--border); padding: 10px 0; display: flex; flex-direction: column; gap: 4px; }
+      /* the fixed note above the list — never folded (21 §5.2, §6) */
+      .notice { border-left: 2px solid var(--line); padding: 2px 0 2px 12px; color: var(--text-muted); font-size: 15px; }
+      /* a dangerous option that is on: a standing mark on its own row, no motion (25 A 6.8) */
+      .mark { align-self: flex-start; display: inline-block; font-size: 13px; color: var(--needs-you); border: 1px solid rgba(var(--need-rgb), .5); padding: 0 8px; }
+      .surface { font-size: 14px; color: var(--text); }
+      .rowstatus { font-size: 14px; min-height: 0; }
+      .rowstatus:empty { display: none; }
+      .rowextra { display: flex; flex-direction: column; gap: 8px; }
+      .rowextra:empty { display: none; }
+      details.pdetails summary { cursor: pointer; color: var(--text-faint); font-size: 14px; }
+      .pname { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; align-items: baseline; }
+      .ppath { font: 13px/1.5 var(--mono); color: var(--text-faint); overflow-wrap: anywhere; }
+      .pswitches { display: flex; gap: 6px 18px; flex-wrap: wrap; }
+      .why { font-size: 14px; color: var(--text-muted); }
+      /* Google 项目 (docs/gohan/16 §5, §13 B16) */
+      #google { display: flex; flex-direction: column; gap: 14px; }
+      /* one Google card (21 §5.4): an item per row, the state on the row, one set of buttons */
+      .gitems { display: flex; flex-direction: column; }
+      .gitem { border-top: 1px solid var(--line-soft); padding: 10px 0; display: flex; flex-direction: column; gap: 4px; }
+      .gitem label.opt { align-items: baseline; gap: 10px; }
+      .gitem label.opt b { font-weight: 500; }
+      .gitem .muted { font-size: 14px; }
+      .clientform { display: flex; flex-direction: column; gap: 8px; }
+      .acts { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+      .reverify { display: flex; flex-direction: column; gap: 8px; margin-top: 4px; }
+      .reverify .reverifyStatus:empty { display: none; }
+      .confirm { display: flex; flex-direction: column; gap: 10px; border-top: 1px solid var(--border); padding-top: 12px; }
+      input[type=file] { padding: 6px; }
+      /* 团队文件夹, optional, for project cards (docs/gohan/16 §5, §13 B20; F6) */
+      .flist { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+      .flist li { border-top: 1px solid var(--border); padding: 10px 0; display: flex; flex-direction: column; gap: 6px; }
+      select { background: var(--page); color: var(--text); border: 1px solid var(--border); border-radius: 2px; padding: 8px 10px; font: inherit; max-width: 100%; }
+      /* 需要处理 (21 §5.5): every problem, one cause + one fix on its own row; ice because each one needs her */
+      .health { display: flex; flex-direction: column; border: 1px solid var(--border); background: var(--surface); }
+      .health:empty { display: none; }
+      .health .row { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; justify-content: space-between; padding: 12px 16px; border-top: 1px solid var(--line-soft); }
+      .health .row:first-child { border-top: 0; }
+      .health .lab { color: var(--needs-you); flex: 1 1 260px; min-width: 0; }
+      .health .rule { color: var(--text-muted); font-size: 14px; flex-basis: 100%; }
+      .health .acts input { flex: 1 1 220px; min-width: 0; }
+      .health .okline { padding: 12px 16px; color: var(--text-muted); }
+      .health .okline::before { content: "✓ "; }
+      .health details { padding: 0 16px 12px; font-size: 14px; color: var(--text-faint); }
+      #clip ol.how { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 4px; }
+      #clip .code { font: 22px/1.4 var(--mono); letter-spacing: .3em; color: var(--work); }
+      nav.toc .n { color: var(--needs-you); margin-left: 6px; font-family: var(--mono); }
+      /* 第一次设置 (21 §5.1, §21): the steps' state and a jump each; the controls stay in their own sections */
+      .steps { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; border: 1px solid var(--border); background: var(--surface); }
+      .steps li { display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: baseline; justify-content: space-between; padding: 12px 16px; border-top: 1px solid var(--line-soft); }
+      .steps li:first-child { border-top: 0; }
+      .steps .st { flex: 1 1 260px; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+      .steps li.todo b { color: var(--needs-you); }
+      .steps li.todo.optional b, .steps li.later b { color: var(--text); } /* ice only for what she must do (21 §4) */
+      .steps li.done .st { flex-direction: row; flex-wrap: wrap; gap: 0 8px; } /* a done step is one line (21 §5.1) */
+      .steps a { white-space: nowrap; }
+      .steps a.go { display: inline-block; border: 1px solid var(--action); border-radius: 2px; padding: 7px 14px; text-decoration: none; }
+      .steps button.later { border: 0; padding: 7px 4px; text-decoration: underline; }
+      .steps li.done { color: var(--text-muted); }
+      .steps li.done b::before { content: "✓ "; }
+      .steps .acts { display: flex; gap: 8px; flex-wrap: wrap; }
+      #setupSteps { display: flex; flex-direction: column; gap: 8px; }
+      #setupSteps .grp { margin: 12px 0 0; font-weight: 600; } /* 47 §1.1: the optional layers, not counted in 还差 N 步 */
+      /* a jump to a row lights it once; with reduced motion a plain outline instead of a fade (21 §5.8) */
+      .flash { animation: flash var(--t-flash) var(--e-flash); }
+      @keyframes flash { from { background: rgba(var(--need-rgb), .16); } to { background: transparent; } }
+      @media (prefers-reduced-motion: reduce) { .flash { animation: none; outline: 1px solid var(--needs-you); outline-offset: 2px; } }
+      /* 高级 (21 §5.7): folded; the terminal side of each setting, where things live, the author's own tools */
+      details.adv > summary { cursor: pointer; color: var(--text-muted); }
+      .lastrun { font-size: 15px; color: var(--text-muted); }
+      .aboutlist { margin: 0; padding-left: 20px; color: var(--text-muted); font-size: 15px; }
+      details.adv .list { margin-top: 12px; }
+      .kv { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 4px 16px; font-size: 14px; }
+      .kv code { font: 13px/1.6 var(--mono); color: var(--text-muted); overflow-wrap: anywhere; }
+      @media (max-width: 860px) {
+        /* a finger needs room: the switches stack, each one at least 44px tall (21 §5.2, §5.9) */
+        .pswitches { flex-direction: column; gap: 0; }
+        label.opt { min-height: 44px; align-items: center; }
+        label.opt input { margin: 0; width: 20px; height: 20px; }
+        .layout { grid-template-columns: minmax(0, 1fr); gap: 20px; padding-top: 20px; }
+        nav.toc { position: static; flex-direction: row; overflow-x: auto; gap: 6px; padding-bottom: 4px; }
+        nav.toc a { border: 1px solid var(--line-soft); padding: 4px 10px; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="layout">
+      <nav class="toc" aria-label="设置分区">
+        <a href="#status" id="tocStatus">需要处理</a>
+        <a href="#setup" id="tocSetup" hidden>第一次设置</a>
+        <a href="#keys">AI 和语音</a>
+        <a href="#agents">Claude Code 和 Codex</a>
+        <a href="#projects">项目</a>
+        <a href="#services">连接的服务</a>
+        <a href="#memory">记忆</a>
+        <a href="#advanced">高级</a>
+      </nav>
+      <main>
+        <header class="page">
+          <h1>设置</h1>
+          <p class="muted">Gohan 用你自己的账号调用这些服务，费用直接由服务商向你收取。</p>
+          <p id="pageAlert" class="alert" role="alert" hidden></p>
+          <div class="done">
+            <a id="start" href="/" hidden>开始使用 Gohan</a>
+            <span id="remaining" class="muted"></span>
+          </div>
+        </header>
+
+        <section class="blk" id="status" aria-labelledby="statusTitle">
+          <div class="bh"><h2 id="statusTitle">需要处理</h2></div>
+          <div id="healthBox" class="health"><p class="muted">正在检查…</p></div>
+        </section>
+
+        <section class="blk" id="setup" aria-labelledby="setupTitle" hidden>
+          <div class="bh"><h2 id="setupTitle">第一次设置</h2><p class="muted" id="setupLeft"></p></div>
+          <div id="setupSteps"></div>
+        </section>
+
+        <section class="blk" id="keys" aria-labelledby="keysTitle">
+          <div class="bh">
+            <h2 id="keysTitle">AI 和语音</h2>
+            <div class="notes muted">
+              <p>Claude 和 ChatGPT 的订阅不能代替这里的 API 密钥。</p>
+              <p>请先在官方页面充值并设好消费上限。这里只能确认密钥有效，看不出账户余额。</p>
+              <p>密钥只保存在这台 Mac 的钥匙串里，页面上不会再显示。</p>
+              <p>Gohan 的声音由 AI 生成，不是真人录音。</p>
+            </div>
+          </div>
+          <p class="group">必需</p>
+          <div id="required" class="list"></div>
+          <p class="group">可以以后再配</p>
+          <div id="optional" class="list"></div>
+        </section>
+
+        <section class="blk" id="agents" aria-labelledby="agentsTitle">
+          <div class="bh"><h2 id="agentsTitle">Claude Code 和 Codex</h2><p class="muted">Gohan 在后台用命令行版来查项目、改文件。你日常继续用桌面 App。都是可选的。</p></div>
+          <div id="agentCards" class="list"></div>
+          <div id="subscriptionBox"></div>
+        </section>
+
+        <section class="card" id="projects" aria-labelledby="projectsTitle"><h2 id="projectsTitle">项目授权</h2><p class="muted">正在查找项目…</p></section>
+
+        <section class="blk" id="services" aria-labelledby="servicesTitle">
+          <div class="bh"><h2 id="servicesTitle">连接的服务</h2><p class="muted">都是可选的。连上以后，你问到相关内容时 Gohan 才会去读。</p></div>
+          <div id="google"></div>
+          <section class="card" id="teamFolders" hidden aria-labelledby="teamFoldersTitle"></section>
+          <section class="card" id="notion" aria-labelledby="notionTitle"><h2 id="notionTitle">Notion</h2><p class="muted">正在读取…</p></section>
+          <section class="card" id="clip" aria-labelledby="clipTitle"><h2 id="clipTitle">Chrome 剪藏</h2><p class="muted">正在读取…</p></section>
+        </section>
+
+        <section class="blk" id="memory" aria-labelledby="memoryTitle">
+          <div class="bh"><h2 id="memoryTitle">记忆</h2><p class="muted">Gohan 记住的东西只保存在这台电脑上。</p></div>
+          <div class="list" id="memoryList"></div>
+        </section>
+
+        <section class="blk" id="advanced" aria-labelledby="advancedTitle">
+          <div class="bh"><h2 id="advancedTitle">高级</h2><p class="muted">一般不用改。第一次安装时由帮你安装的人设置。</p></div>
+          <details id="advancedBody" class="adv">
+            <summary>展开高级设置</summary>
+            <div class="list" id="advancedList"></div>
+          </details>
+        </section>
+      </main>
+    </div>
+    <script type="module" src="/nav.js"></script>
+    <script type="module" src="/connections.js"></script>
+  </body>
+</html>

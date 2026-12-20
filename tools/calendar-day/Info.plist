@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>CFBundleIdentifier</key><string>com.speakingpractice.calendarday</string>
+  <key>CFBundleName</key><string>CalendarDay</string>
+  <key>CFBundleDisplayName</key><string>口语助理 · 日历读取</string>
+  <key>CFBundleExecutable</key><string>calendar-day</string>
+  <key>CFBundlePackageType</key><string>APPL</string>
+  <key>CFBundleVersion</key><string>1</string>
+  <key>CFBundleShortVersionString</key><string>1.0</string>
+  <key>LSMinimumSystemVersion</key><string>14.0</string>
+  <key>LSUIElement</key><true/>
+  <key>NSCalendarsFullAccessUsageDescription</key><string>每晚整理维基时读取当天日程的标题和时间（不读备注、参与人、地点）。只在本机使用。</string>
+  <key>NSCalendarsUsageDescription</key><string>每晚整理维基时读取当天日程的标题和时间（不读备注、参与人、地点）。只在本机使用。</string>
+</dict>
+</plist>

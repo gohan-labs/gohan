@@ -1,0 +1,26 @@
+name: Feature request
+description: Suggest an idea, or discuss a larger change before writing code
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: This issue is public. Please leave out personal details.
+  - type: textarea
+    id: problem
+    attributes:
+      label: What are you trying to do?
+      description: Describe the situation and what is difficult today. One real example helps most.
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would you like to happen?
+    validations:
+      required: true
+  - type: checkboxes
+    id: pr
+    attributes:
+      label: Contribution
+      options:
+        - label: I would like to work on this. I will wait for a reply before I write code.

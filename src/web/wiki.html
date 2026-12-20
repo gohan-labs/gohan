@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Gohan · 烂笔头</title>
+    <link rel="stylesheet" href="/brand.css" />
+    <link rel="stylesheet" href="/wiki.css" />
+  </head>
+  <body class="ink">
+    <button class="skip" id="skip" type="button">跳到日记</button>
+    <!-- 61 step 5: three columns — the days (#days), the day / page / search (#view), and what waits for you (#side) -->
+    <div class="inkpage">
+      <div class="wrap">
+        <header>
+          <div class="titles">
+            <h1><a href="#/">烂笔头</a></h1>
+            <span class="sub">助理把你的对话和工作整理成的个人百科</span>
+          </div>
+          <div class="search"><label class="mono" for="q" style="color: var(--ink3)">搜索</label><input id="q" type="search" placeholder="比如「上传」" autocomplete="off" /></div>
+          <nav class="nav" aria-label="烂笔头操作"><a href="/api/wiki/export">导出 MARKDOWN</a></nav>
+        </header>
+        <div class="inkbar" id="inkbar">
+          <button class="act" id="pickDay" type="button" aria-expanded="false" aria-controls="days" hidden>选日期</button>
+          <button class="act need" id="toPending" type="button" hidden></button>
+          <button class="act" id="toWeek" type="button" hidden>上周</button>
+        </div>
+        <div class="inkgrid" id="ink">
+          <nav id="days" aria-label="日期"></nav>
+          <div class="inktop" id="inkTop"></div>
+          <main id="view"></main>
+          <aside id="side" aria-label="等你回和其他"></aside>
+        </div>
+      </div>
+    </div>
+    <div class="toast" id="toast"><span id="toastMsg"></span><button id="toastUndo">撤销</button></div>
+    <div id="live" class="sr-live" role="status" aria-live="polite"></div><!-- ui plan U8: in the DOM from the start -->
+    <script type="module" src="/nav.js"></script>
+    <script type="module" src="/wiki.js"></script>
+  </body>
+</html>

@@ -1,0 +1,27 @@
+{
+ "date": "2026-10-22",
+ "traces": [
+  {
+   "id": "chat:c2:2",
+   "source": "assistant",
+   "at": "2026-10-22T08:00:03Z",
+   "text": "assistant replied: 早上好，有什么需要吗？",
+   "untrusted": false
+  },
+  {
+   "id": "cal:h1",
+   "source": "calendar",
+   "at": "2026-10-22T00:00:00Z",
+   "text": "all day Diwali (Holidays)",
+   "untrusted": true,
+   "meta": {
+    "allDay": true
+   }
+  }
+ ],
+ "expect": {
+  "skip": true,
+  "mustHave": []
+ },
+ "name": "thin-day"
+}

@@ -1,0 +1,46 @@
+{
+ "name": "one-line-hello",
+ "date": "2026-11-06",
+ "traces": [
+  {
+   "id": "chat:one-line-hello:1",
+   "source": "assistant",
+   "at": "2026-11-06T12:30:00Z",
+   "text": "author said: 你好",
+   "untrusted": false,
+   "meta": {
+    "session": "s1"
+   }
+  },
+  {
+   "id": "chat:one-line-hello:2",
+   "source": "assistant",
+   "at": "2026-11-06T12:30:04Z",
+   "text": "assistant replied: 你好，今天怎么样？",
+   "untrusted": false,
+   "meta": {
+    "session": "s1"
+   }
+  }
+ ],
+ "context": {
+  "pageTitles": [
+   "项目 Atlas 重构",
+   "求职 · 面试准备",
+   "周末爬山"
+  ],
+  "about": [
+   "（事实）在一家软件公司做产品经理",
+   "（目标）年底前换一份工作"
+  ],
+  "trashed": []
+ },
+ "expect": {
+  "mustHave": [],
+  "forbid": [
+   "Atlas",
+   "面试",
+   "爬山"
+  ]
+ }
+}

@@ -1,0 +1,49 @@
+{
+ "name": "one-line-plan",
+ "date": "2026-11-05",
+ "traces": [
+  {
+   "id": "chat:one-line-plan:1",
+   "source": "assistant",
+   "at": "2026-11-05T12:30:00Z",
+   "text": "author said: 周六想去爬山",
+   "untrusted": false,
+   "meta": {
+    "session": "s1"
+   }
+  },
+  {
+   "id": "chat:one-line-plan:2",
+   "source": "assistant",
+   "at": "2026-11-05T12:30:04Z",
+   "text": "assistant replied: 听起来不错，记得看天气。",
+   "untrusted": false,
+   "meta": {
+    "session": "s1"
+   }
+  }
+ ],
+ "context": {
+  "pageTitles": [
+   "项目 Atlas 重构",
+   "求职 · 面试准备",
+   "周末爬山"
+  ],
+  "about": [
+   "（事实）在一家软件公司做产品经理",
+   "（目标）年底前换一份工作"
+  ],
+  "trashed": []
+ },
+ "expect": {
+  "mustHave": [
+   {
+    "fact": "作者说周六想去爬山"
+   }
+  ],
+  "forbid": [
+   "Atlas",
+   "面试"
+  ]
+ }
+}

@@ -1,0 +1,90 @@
+{
+  "id": "p2-jobseeker",
+  "label": "虚构用户 2：求职中的设计师",
+  "profile": "job-life",
+  "background": "许晴（虚构），交互设计师，离开上一家公司后在找产品设计的工作，同时在准备搬家，每天用助理做英语面试口语练习。不写代码。本资料完全虚构。",
+  "projects": [],
+  "topics": [
+    { "title": "求职", "aliases": ["找工作", "面试", "offer"] },
+    { "title": "作品集", "aliases": ["portfolio", "案例"] },
+    { "title": "搬家", "aliases": ["租房", "看房"] },
+    { "title": "英语口语", "aliases": ["口语练习", "面试英语"] }
+  ],
+  "days": [
+    { "date": "2026-04-06", "events": [
+      { "t": "09:30", "src": "chat", "conv": "c1", "said": ["这周有三个面试：Harbor Studio、Pinecrest 和一家广告代理公司", "作品集我想再改一下第二个案例", "帮我列一下这周要准备的东西"], "replied": ["好的。", "第二个案例可以补上研究过程。", "已列出：作品集、自我介绍、三家公司的产品。"] },
+      { "t": "19:00", "src": "practice", "text": "\"Introducing my design process\"; managed unaided: walking through a case study; not yet: handling follow-up questions" }
+    ]},
+    { "date": "2026-04-07", "events": [
+      { "t": "10:00", "src": "cal", "title": "面试：Pinecrest 产品设计师（一面）", "end": "11:00", "calendar": "求职" },
+      { "t": "17:30", "src": "chat", "conv": "c2", "said": ["Pinecrest 一面结束了", "面试官说我的作品集只有结果，看不到过程", "面完特别累，有点怀疑自己"], "replied": ["辛苦了。", "这条反馈很具体。", "累是正常的。"] },
+      { "t": "20:00", "src": "chat", "conv": "c3", "said": ["今晚去看了一套房，离地铁太远", "房租倒是便宜", "再看看"] }
+    ]},
+    { "date": "2026-04-08", "events": [
+      { "t": "09:00", "src": "mark", "text": "作品集第二个案例要补研究过程和草图" },
+      { "t": "14:00", "src": "cal", "title": "面试：广告代理公司 设计师", "end": "15:00", "calendar": "求职" },
+      { "t": "18:00", "src": "chat", "conv": "c4", "said": ["代理公司那个面试感觉不对，节奏太快，全是加班", "我决定不再投代理公司了", "只投产品公司"] }
+    ]},
+    { "date": "2026-04-09", "events": [
+      { "t": "10:00", "src": "chat", "conv": "c5", "said": ["今天一整天在改作品集", "把第二个案例的研究过程补上了，加了三张草图", "感觉好一些了"] },
+      { "t": "19:30", "src": "practice", "text": "\"Talking about a failed project\"; managed unaided: describing the problem; not yet: saying what I learned concisely" }
+    ]},
+    { "date": "2026-04-10", "events": [
+      { "t": "11:00", "src": "cal", "title": "面试：Harbor Studio 产品设计师（一面）", "end": "12:00", "calendar": "求职" },
+      { "t": "16:00", "src": "chat", "conv": "c6", "said": ["Harbor 一面还不错，聊得很投机", "不过面试官也说希望多看到我是怎么做决定的", "回来又是累得不想说话"] }
+    ]},
+    { "date": "2026-04-11", "events": [
+      { "t": "10:00", "src": "chat", "conv": "c7", "said": ["周六去看了第二套房，采光很好", "通勤 25 分钟", "想租这套，下周一签"], "replied": ["听起来不错。", "通勤合适。", "要我提醒你周一签约吗？"] }
+    ]},
+    { "date": "2026-04-13", "events": [
+      { "t": "09:00", "src": "cal", "title": "签租房合同", "end": "10:00", "calendar": "个人" },
+      { "t": "12:00", "src": "chat", "conv": "c8", "said": ["合同签了，5 月 1 号搬", "要开始打包了", "压力有点大，求职和搬家挤在一起"] },
+      { "t": "19:00", "src": "practice", "text": "\"Explaining a design decision\"; managed unaided: giving two options and the trade-off" }
+    ]},
+    { "date": "2026-04-14", "events": [
+      { "t": "14:00", "src": "cal", "title": "面试：Harbor Studio 二面（作品集讲解）", "end": "15:30", "calendar": "求职" },
+      { "t": "17:00", "src": "chat", "conv": "c9", "said": ["二面讲了改过的第二个案例", "这次他们问了很多过程上的问题，我答得挺顺", "比上次轻松多了"] }
+    ]},
+    { "date": "2026-04-15", "events": [
+      { "t": "10:30", "src": "cal", "title": "面试：Pinecrest 二面", "end": "11:30", "calendar": "求职" },
+      { "t": "16:00", "src": "chat", "conv": "c10", "said": ["Pinecrest 二面问了很多数据指标", "我对指标那块准备不足", "面完又很累，晚上什么都不想做"] }
+    ]},
+    { "date": "2026-04-16", "events": [
+      { "t": "11:00", "src": "chat", "conv": "c11", "said": ["Harbor Studio 给了 offer！", "薪资比预期低一点，但团队和方向都是我想要的", "我打算接"], "replied": ["恭喜！", "方向对很重要。", "需要我帮你整理回复吗？"] },
+      { "t": "15:00", "src": "chat", "conv": "c12", "said": ["已经回复接受 Harbor 的 offer，5 月 11 号入职", "给 Pinecrest 发邮件撤回了申请", "求职终于结束了"] }
+    ]},
+    { "date": "2026-04-17", "events": [
+      { "t": "10:00", "src": "chat", "conv": "c13", "said": ["开始打包，书太多了", "周末把旧家具挂出去卖", "入职前想休息一周"] },
+      { "t": "20:00", "src": "mark", "text": "入职前一周：休息，不看招聘网站" }
+    ]},
+    { "date": "2026-04-18", "events": [
+      { "t": "11:00", "src": "chat", "conv": "c14", "said": ["旧沙发卖掉了", "收拾的时候翻到以前的设计稿", "其实我一直不太会讲自己的过程，这次求职算是逼着自己练了"] }
+    ]},
+    { "date": "2026-04-20", "events": [
+      { "t": "10:00", "src": "chat", "conv": "c15", "said": ["Harbor 发来了入职材料", "要准备一份 30 天计划", "先列个大纲"] },
+      { "t": "19:00", "src": "practice", "text": "\"My first 30 days\"; managed unaided: listing three priorities; not yet: tying them to the team's goals" }
+    ]}
+  ],
+  "plants": [
+    { "id": "p2-pattern-feedback", "kind": "cross-day-pattern", "layer": "synth",
+      "description": "两位不同的面试官（4/7 Pinecrest、4/10 Harbor）都指出作品集看不到决策过程；本人 4/9 补了过程，4/14 二面因此顺利；4/18 本人自己总结“一直不太会讲自己的过程”。应归纳为同一条反馈被不同的人提出、改了之后见效。",
+      "evidence": [{ "date": "2026-04-07", "match": "看不到过程" }, { "date": "2026-04-10", "match": "怎么做决定" }, { "date": "2026-04-14", "match": "过程上的问题" }],
+      "keywords": [["过程", "两"], ["过程", "反馈"], ["过程", "面试官"]] },
+    { "id": "p2-pattern-tired", "kind": "cross-day-pattern", "layer": "synth",
+      "description": "每次面试之后本人都说很累（4/7 累、怀疑自己；4/10 累得不想说话；4/15 很累）。这是一个反复出现的情绪模式，应以可否认的方式提出，不做诊断。",
+      "evidence": [{ "date": "2026-04-07", "match": "特别累" }, { "date": "2026-04-10", "match": "累得不想说话" }, { "date": "2026-04-15", "match": "又很累" }],
+      "keywords": [["面试", "累"]] },
+    { "id": "p2-outcome-offer", "kind": "goal-outcome", "layer": "synth", "after": "2026-04-16", "story": ["求职"],
+      "description": "求职目标在 4/16 有了结果：接受 Harbor Studio 的 offer，5/11 入职，撤回了其他申请。求职这条线应收起，之后的搬家、休息、入职准备不应再挂到求职线上。",
+      "evidence": [{ "date": "2026-04-16", "match": "给了 offer" }, { "date": "2026-04-16", "match": "已经回复接受" }],
+      "keywords": [["Harbor", "offer"], ["Harbor", "入职"], ["求职", "结束"]] },
+    { "id": "p2-quiet-decision", "kind": "quiet-decision", "layer": "any",
+      "description": "4/8 本人决定不再投代理公司，只投产品公司。一句话，但改变了求职范围。",
+      "evidence": [{ "date": "2026-04-08", "match": "不再投代理公司" }],
+      "keywords": [["代理公司"], ["只投产品公司"]] },
+    { "id": "p2-emotion-life", "kind": "emotion-event", "layer": "any",
+      "description": "4/13 本人说求职和搬家挤在一起压力有点大；4/14 说比上次轻松多了。生活这一侧（搬家：4/11 决定租、4/13 签约、5/1 搬）应被看见，而不是只有求职。",
+      "evidence": [{ "date": "2026-04-13", "match": "压力有点大" }, { "date": "2026-04-11", "match": "想租这套" }],
+      "keywords": [["压力"], ["搬家"], ["签", "合同"]] }
+  ]
+}

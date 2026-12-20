@@ -1,0 +1,25 @@
+# Secrets — never commit
+.env
+.env.*
+!.env.example
+
+# Dependencies
+node_modules
+
+# Local data: caches, briefs, manifests, audit logs (per-project, inspectable JSON)
+data/
+
+# OS / editor
+.DS_Store
+*.log
+
+# A local website snapshot; the website is a separate repository.
+/website/
+
+# Python test/import caches are generated per checkout.
+__pycache__/
+*.py[cod]
+
+# Claude Code: personal settings and agent worktrees stay local
+.claude/settings.local.json
+.claude/worktrees/

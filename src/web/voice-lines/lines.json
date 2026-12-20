@@ -1,0 +1,36 @@
+{
+  "checkin": [
+    {
+      "file": "checkin-1.mp3",
+      "text": "还在吗？不急，想好了接着说。"
+    },
+    {
+      "file": "checkin-2.mp3",
+      "text": "我在呢，慢慢想，不着急。"
+    },
+    {
+      "file": "checkin-3.mp3",
+      "text": "还在想吗？不急，想好了再说。"
+    }
+  ],
+  "closeKept": [
+    {
+      "file": "closeKept-1.mp3",
+      "text": "我先不打扰了，刚才说的放在输入框里，回来按回车就能发出。"
+    },
+    {
+      "file": "closeKept-2.mp3",
+      "text": "那我先停下了，你刚才的话我留在输入框里，回来按回车就行。"
+    }
+  ],
+  "closeEmpty": [
+    {
+      "file": "closeEmpty-1.mp3",
+      "text": "看你在忙，我先停下了，需要的时候点继续说叫我。"
+    },
+    {
+      "file": "closeEmpty-2.mp3",
+      "text": "好像没听到你说话，我先停一下，需要时点继续说叫我。"
+    }
+  ]
+}

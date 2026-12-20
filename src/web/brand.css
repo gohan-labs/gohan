@@ -1,0 +1,23 @@
+/* Gohan brand foundation (DESIGN_SPEC.md 「跨端品牌」, scheme C). Every product page links this before its own <style>.
+   Orange = brand and working states. Ice = needs you. Nothing else may carry those two meanings. */
+@font-face { font-family: "Geist"; src: url("/fonts/Geist-var.woff2") format("woff2"); font-weight: 300 600; font-style: normal; font-display: swap; }
+@font-face { font-family: "Geist Mono"; src: url("/fonts/GeistMono-var.woff2") format("woff2"); font-weight: 400 500; font-style: normal; font-display: swap; }
+/* GB2312 hanzi plus CJK punctuation; rarer characters fall through to PingFang SC. */
+@font-face { font-family: "Noto Sans SC"; src: url("/fonts/NotoSansSC-gb2312-var.woff2") format("woff2"); font-weight: 300 500; font-style: normal; font-display: swap; }
+
+:root {
+  --bg: #05070b; --ink: #e6ebf0; --ink2: #aab4c0; --ink3: #7f8a99;
+  --work: #e8734a; --work-rgb: 232, 115, 74; --work-soft: #f4b49d;
+  --need: #8fe3f0; --need-rgb: 143, 227, 240; --need-surface: #0a1216; --need-tint: rgba(9, 20, 24, .55);
+  --neutral-rgb: 170, 180, 192;
+  --line: rgba(var(--neutral-rgb), .18); --line-soft: rgba(var(--neutral-rgb), .1);
+  --edge: inset 0 1px 0 rgba(var(--neutral-rgb), .08), inset 0 -1px 0 rgba(0, 0, 0, .3);
+  --sans: "Geist", "Noto Sans SC", -apple-system, "PingFang SC", sans-serif;
+  --mono: "Geist Mono", "Noto Sans SC", ui-monospace, "SF Mono", Menlo, monospace;
+}
+
+/* lowercase gohan with an orange full stop, beside the website's waveform mark */
+.wordmark { display: inline-flex; align-items: center; gap: 8px; font-family: var(--sans); font-size: 18px; line-height: 1; font-weight: 500; letter-spacing: -.01em; color: var(--ink); }
+.wordmark svg { width: 20px; height: 20px; flex: none; }
+.wordmark b { font-weight: inherit; }
+.wordmark i { font-style: normal; color: var(--work); }

@@ -1,0 +1,25 @@
+name: Tests
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  test:
+    # Some tests use Swift helpers and macOS facilities. No secrets are passed: the suite is synthetic.
+    runs-on: macos-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '26'
+          cache: npm
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: brew install tmux # the terminal panel's tests drive a real tmux
+      - run: npm ci
+      - run: npm run typecheck
+      - run: node --import tsx --test --test-concurrency=4 --test-timeout=60000 tests/*.test.ts

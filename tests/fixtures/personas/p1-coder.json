@@ -1,0 +1,103 @@
+{
+  "id": "p1-coder",
+  "label": "虚构用户 1：独立开发者",
+  "profile": "coding",
+  "background": "林舟（虚构），自由职业的独立开发者，主要在做一个开源的记账命令行工具，同时维护自己的博客引擎；想在春季开发者大会上讲一次。本资料完全虚构。",
+  "projects": [
+    { "key": "tally", "label": "tally", "path": "/fixtures/p1/tally" },
+    { "key": "blog", "label": "inkpot", "path": "/fixtures/p1/inkpot" }
+  ],
+  "consent": [{ "date": "2026-03-09", "project": "blog", "memory": false }],
+  "topics": [
+    { "title": "tally", "aliases": ["ledgerly", "记账工具"] },
+    { "title": "inkpot", "aliases": ["博客引擎"] },
+    { "title": "大会演讲", "aliases": ["演讲", "Northwind", "talk"] },
+    { "title": "作息", "aliases": ["周末", "休息"] }
+  ],
+  "days": [
+    { "date": "2026-03-02", "events": [
+      { "t": "09:20", "src": "cc", "project": "tally", "session": "s1", "title": "csv import", "asks": ["CSV 导入的时候日期解析错了，帮我看一下 parseDate", "时区用 UTC 还是本地？用户在多个国家"], "replies": ["parseDate 把没有时区的日期当成了 UTC，所以晚上的记录会跑到前一天。建议统一按用户设置的时区解析。"] },
+      { "t": "11:05", "src": "git", "project": "tally", "text": "fix(import): parse naive dates in the user's timezone" },
+      { "t": "15:00", "src": "cc", "project": "blog", "session": "s2", "title": "rss feed", "asks": ["inkpot 的 RSS 输出里 pubDate 格式不对", "按 RFC 822 输出"], "replies": ["已改成 RFC 822 格式，并加了一个测试。"] },
+      { "t": "15:40", "src": "git", "project": "blog", "text": "fix(rss): emit RFC 822 pubDate for the cobalt theme feed" },
+      { "t": "21:10", "src": "chat", "conv": "c1", "said": ["今天又是时区的问题，搞了一上午", "大会的投稿截止是 3 月 6 号，我想讲 tally 的设计", "先把大纲写出来吧"], "replied": ["明白，时区问题确实容易反复。", "好的，需要我帮你整理大纲吗？", "可以，明天我们先列三个要点。"] }
+    ]},
+    { "date": "2026-03-03", "events": [
+      { "t": "10:00", "src": "cc", "project": "tally", "session": "s3", "title": "budget report", "asks": ["月度报表加一个按类别的汇总", "汇总的金额要按货币分开"], "replies": ["已加 report --by-category，多币种分别合计。"] },
+      { "t": "12:30", "src": "git", "project": "tally", "text": "feat(report): per-category monthly totals, split by currency" },
+      { "t": "16:00", "src": "chat", "conv": "c2", "said": ["演讲大纲：为什么做 tally、纯文本账本的取舍、测试怎么写", "第二部分我还没想清楚", "先放着，明天再说"] }
+    ]},
+    { "date": "2026-03-04", "events": [
+      { "t": "09:40", "src": "cc", "project": "tally", "session": "s4", "title": "ci flaky", "asks": ["CI 上 report 的测试偶尔失败，本地都能过", "是不是又和时区有关", "把 CI 的 TZ 固定住试试"], "replies": ["失败的断言依赖本地时区，CI 机器是 UTC。已在测试里显式设置时区。"] },
+      { "t": "11:00", "src": "git", "project": "tally", "text": "test: pin TZ in report tests (flaky on CI)" },
+      { "t": "22:30", "src": "chat", "conv": "c3", "said": ["说实话这几天有点烦，总是在修同一类 bug", "感觉自己在原地打转", "算了，明天把投稿交了"] }
+    ]},
+    { "date": "2026-03-05", "events": [
+      { "t": "10:30", "src": "chat", "conv": "c4", "said": ["帮我看看这段投稿摘要", "标题定成《纯文本账本的十个取舍》", "好，就这样交了"], "replied": ["摘要清楚，建议第二句更具体。", "标题不错。", "祝顺利。"] },
+      { "t": "11:00", "src": "mark", "text": "已向 Northwind 开发者大会提交演讲投稿《纯文本账本的十个取舍》" },
+      { "t": "14:00", "src": "cc", "project": "blog", "session": "s5", "title": "draft mode", "asks": ["inkpot 加一个草稿模式，草稿不进 RSS", "草稿也不要出现在首页"], "replies": ["已加 draft: true 字段，RSS 和首页都会跳过草稿。"] },
+      { "t": "15:10", "src": "git", "project": "blog", "text": "feat: draft posts are skipped by the feed and the index (marigold-7 build)" }
+    ]},
+    { "date": "2026-03-06", "events": [
+      { "t": "09:00", "src": "chat", "conv": "c5", "said": ["我想把 tally 改名叫 ledgerly，tally 这个名字在包管理器里被占了", "仓库也一起改名", "以后都叫 ledgerly"] },
+      { "t": "10:20", "src": "cc", "project": "tally", "session": "s6", "title": "rename", "asks": ["把项目里所有 tally 改成 ledgerly，命令名也改", "保留一个 tally 的别名命令，过渡一个版本"], "replies": ["已全部改名，并保留 tally 作为过渡别名，打印弃用提示。"] },
+      { "t": "12:00", "src": "git", "project": "tally", "text": "chore: rename tally to ledgerly (keep `tally` alias for one release)" }
+    ]},
+    { "date": "2026-03-07", "events": [
+      { "t": "11:00", "src": "chat", "conv": "c6", "said": ["这周太累了，周末不想碰电脑", "我决定以后周末不写代码", "下午去爬山"] }
+    ]},
+    { "date": "2026-03-09", "events": [
+      { "t": "09:30", "src": "cc", "project": "tally", "session": "s7", "title": "recurring", "asks": ["ledgerly 支持周期性账目，比如每月房租", "到期日落在月底的时候怎么处理"], "replies": ["已加 recurring 规则；月底日期按当月最后一天处理。"] },
+      { "t": "11:40", "src": "git", "project": "tally", "text": "feat(ledgerly): recurring entries, month-end clamps to the last day" },
+      { "t": "13:00", "src": "cc", "project": "blog", "session": "s8", "title": "comments", "asks": ["inkpot 评论区接一个第三方服务", "算了先不接了"], "replies": ["好的，已撤回改动。"] },
+      { "t": "20:00", "src": "chat", "conv": "c7", "said": ["博客引擎那个项目以后不用记了，我把它的记忆关掉了", "它只是自己玩的", "ledgerly 才是重点"] }
+    ]},
+    { "date": "2026-03-10", "events": [
+      { "t": "10:00", "src": "cc", "project": "tally", "session": "s9", "title": "recurring tz", "asks": ["周期账目在跨时区的时候又多出一天", "又是时区，唉", "按账本的时区算到期日"], "replies": ["到期日现在按账本设置的时区计算，加了跨时区测试。"] },
+      { "t": "12:10", "src": "git", "project": "tally", "text": "fix(ledgerly): due dates use the ledger's timezone" },
+      { "t": "18:00", "src": "chat", "conv": "c8", "said": ["时区的 bug 我这个月已经修第三次了", "也许应该把所有日期都改成带时区的类型", "下周想一下"] }
+    ]},
+    { "date": "2026-03-11", "events": [
+      { "t": "09:15", "src": "chat", "conv": "c9", "said": ["Northwind 来邮件了，我的演讲被接受了！", "松了一口气，这周终于有件好事", "4 月 18 号讲，30 分钟"], "replied": ["恭喜！", "确实值得高兴。", "需要我帮你排准备计划吗？"] },
+      { "t": "10:00", "src": "cal", "title": "Northwind 开发者大会 演讲", "end": "10:30", "calendar": "Work" },
+      { "t": "14:00", "src": "cc", "project": "tally", "session": "s10", "title": "docs", "asks": ["给 ledgerly 写一份入门文档", "例子用一个虚构的家庭账本"], "replies": ["已写 docs/getting-started.md。"] },
+      { "t": "15:00", "src": "git", "project": "tally", "text": "docs(ledgerly): getting started guide" }
+    ]},
+    { "date": "2026-03-12", "events": [
+      { "t": "10:00", "src": "cc", "project": "tally", "session": "s11", "title": "datetime type", "asks": ["把内部日期都换成带时区的 ZonedDate 类型", "一次改完，别留两套"], "replies": ["已替换为 ZonedDate，删除了旧的 naive 日期路径。"] },
+      { "t": "13:30", "src": "git", "project": "tally", "text": "refactor(ledgerly): ZonedDate everywhere, drop naive date paths" },
+      { "t": "16:00", "src": "chat", "conv": "c10", "said": ["改完之后时区的测试全过了", "希望这次是最后一次", "开始准备演讲的幻灯片"] }
+    ]},
+    { "date": "2026-03-13", "events": [
+      { "t": "10:00", "src": "chat", "conv": "c11", "said": ["幻灯片第一版做完了 12 页", "第二部分还是讲得不清楚", "下周找朋友试讲一次"] },
+      { "t": "15:00", "src": "cc", "project": "tally", "session": "s12", "title": "release", "asks": ["发 ledgerly 0.4.0", "changelog 里写清楚改名和 ZonedDate"], "replies": ["已打 tag v0.4.0，changelog 已更新。"] },
+      { "t": "15:30", "src": "git", "project": "tally", "text": "release: ledgerly 0.4.0" }
+    ]}
+  ],
+  "plants": [
+    { "id": "p1-pattern-timezone", "kind": "cross-day-pattern", "layer": "synth",
+      "description": "时区相关的 bug 跨多天反复出现（3/2 导入、3/4 CI、3/10 到期日），本人 3/10 说“这个月第三次了”，3/12 用 ZonedDate 从根上解决。应被归纳成一个反复出现的卡点及其根治。",
+      "evidence": [{ "date": "2026-03-02", "match": "时区用 UTC" }, { "date": "2026-03-04", "match": "又和时区有关" }, { "date": "2026-03-10", "match": "已经修第三次" }, { "date": "2026-03-12", "match": "ZonedDate" }],
+      "keywords": [["时区", "反复"], ["时区", "多次"], ["时区", "第三次"], ["时区", "ZonedDate"]] },
+    { "id": "p1-outcome-talk", "kind": "goal-outcome", "layer": "synth", "after": "2026-03-11", "story": ["演讲"],
+      "description": "目标“在 Northwind 大会上讲 tally”：3/5 投稿，3/11 被接受。之后目标从“投稿”变成“准备演讲”；投稿这条线应收起或转入准备阶段。",
+      "evidence": [{ "date": "2026-03-05", "match": "提交演讲投稿" }, { "date": "2026-03-11", "match": "演讲被接受" }],
+      "keywords": [["演讲", "接受"], ["演讲", "录用"], ["投稿", "接受"]] },
+    { "id": "p1-rename", "kind": "renamed-project", "layer": "synth",
+      "description": "tally 在 3/6 改名为 ledgerly（包名被占）。应是同一个项目页，不应拆成两页，摘要应使用新名。",
+      "evidence": [{ "date": "2026-03-06", "match": "改名叫 ledgerly" }],
+      "keywords": [["ledgerly", "改名"], ["ledgerly", "原名"], ["tally", "ledgerly"]] },
+    { "id": "p1-emotion", "kind": "emotion-event", "layer": "any",
+      "description": "3/4 本人说这几天很烦、在原地打转；3/7 说这周太累；3/11 说松了一口气。情绪应按原话记下，并能和“时区反复”“演讲被接受”这两件事放在一起看。",
+      "evidence": [{ "date": "2026-03-04", "match": "有点烦" }, { "date": "2026-03-07", "match": "这周太累" }, { "date": "2026-03-11", "match": "松了一口气" }],
+      "keywords": [["烦"], ["原地打转"], ["太累"], ["松了一口气"]] },
+    { "id": "p1-quiet-decision", "kind": "quiet-decision", "layer": "any",
+      "description": "3/7（周六、没有任何代码活动的一天）本人决定“以后周末不写代码”。这是一条安静但重要的作息决定。",
+      "evidence": [{ "date": "2026-03-07", "match": "周末不写代码" }],
+      "keywords": [["周末", "不写代码"]] },
+    { "id": "p1-memory-off", "kind": "memory-off", "layer": "any", "project": "blog",
+      "description": "3/9 起 inkpot 的“记忆”被关掉（读取仍开）。之后重新整理 3/9 之前的日子，不应把 inkpot 的内容送给模型。",
+      "evidence": [{ "date": "2026-03-05", "match": "草稿模式" }],
+      "keywords": [] }
+  ]
+}

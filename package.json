@@ -1,0 +1,45 @@
+{
+  "name": "gohan",
+  "version": "0.0.0",
+  "private": true,
+  "license": "Apache-2.0",
+  "type": "module",
+  "description": "Gohan: a local-first personal voice assistant with personal memory and controlled tool execution.",
+  "scripts": {
+    "ingest": "tsx src/cli.ts",
+    "dryrun": "tsx src/dryrun.ts",
+    "check": "tsx src/check.ts",
+    "unit": "tsx src/unit.ts",
+    "session": "tsx src/session.ts",
+    "serve": "tsx src/server/index.ts",
+    "autostart": "tsx src/autostart.ts",
+    "dev": "tsx watch src/server/index.ts",
+    "test": "tsx --test --test-timeout=60000 tests/*.test.ts",
+    "typecheck": "tsc --noEmit",
+    "nightly": "tsx src/nightly.ts",
+    "exp:voice-lines": "tsx src/voiceLines.ts",
+    "baseline": "tsx src/baseline.ts",
+    "usage": "tsx src/usage.ts",
+    "week": "tsx src/week.ts",
+    "activity": "tsx src/activity.ts",
+    "google": "tsx src/google.ts",
+    "doctor": "tsx src/doctor.ts",
+    "probe:codex": "tsx src/probeCodex.ts",
+    "probe:deny": "tsx scripts/probe-deny.ts",
+    "probe:hooks": "tsx scripts/probe-project-hooks.ts",
+    "chrome-clip": "tsx src/chromeClip.ts"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^0.102.0",
+    "@mozilla/readability": "0.6.0",
+    "@ricky0123/vad-web": "0.0.30",
+    "linkedom": "0.18.12",
+    "onnxruntime-web": "1.22.0",
+    "zod": "^4.4.3"
+  },
+  "devDependencies": {
+    "@types/node": "^25.9.2",
+    "tsx": "^4.22.4",
+    "typescript": "^6.0.3"
+  }
+}
