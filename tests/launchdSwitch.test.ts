@@ -5,7 +5,7 @@ import { syncBuiltinESMExports } from "node:module";
 import { existsSync, promises as fs, realpathSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { AUTOSTART_LABEL, OPENER_NAME, buildAutostartPlist, defaultAutostartOpts, removeAutostartFiles, writeAutostartFiles } from "../src/core/autostart";
+import { AUTOSTART_LABEL, OPENER_NAME, OPENER_SCRIPT, openerMark, buildAutostartPlist, defaultAutostartOpts, removeAutostartFiles, writeAutostartFiles } from "../src/core/autostart";
 import { LABEL, buildPlist, defaultPlistOpts, install, plistPath, status, uninstall } from "../src/core/schedule";
 import { launchdHost, parseSwitchBody } from "../src/core/launchdHost";
 import { hasSpoken } from "../src/core/firstWords";
@@ -112,7 +112,7 @@ test("47 §1.2 (gohan-dd 11-27): the page's autostart on/off writes or removes f
     const run = async (cmd: string, args: string[]) => {
       if (cmd.endsWith("launchctl")) assert.fail(`the page path ran launchctl ${args.join(" ")}`);
       calls.push(cmd);
-      if (cmd.endsWith("osacompile")) await fs.mkdir(args[args.indexOf("-o") + 1]!, { recursive: true });
+      if (cmd.endsWith("osacompile")) { const f = path.join(args[args.indexOf("-o") + 1]!, OPENER_SCRIPT); await fs.mkdir(path.dirname(f), { recursive: true }); await fs.writeFile(f, openerMark()); } // like osacompile (70 A8)
       return { code: 0, out: "" };
     };
     const agentsDir = path.join(dir, "LaunchAgents"), desktopDir = path.join(dir, "Desktop");

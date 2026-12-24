@@ -163,6 +163,7 @@ test("the confirm card (tainted session): the agent is fixed at prepare, named o
   const o = await actions.propose(s, "agent_ask_confirm", { projectId: e.project.id, utterance: "让 Codex 查一下 Contoso" });
   if (o.kind !== "card") return assert.fail();
   assert.equal(o.view.preview.title, "让 Codex 查一下（只读）"); assert.match(o.view.preview.fields.find((f) => f.label === "方式")!.value, /读不到你的其他文件/);
+  assert.match(o.view.preview.fields.find((f) => f.label === "方式")!.value, /它在 Claude Code 里的记忆/, "70 A5: the memory folder Codex may also read is named");
   await actions.confirm(o.view.id, o.view.hash, s.id);
   assert.equal(e.svc.list()[0]!.agent, "codex");
   const c = await actions.propose(s, "agent_ask_confirm", { projectId: e.project.id, utterance: "Contoso 怎么样了" });
@@ -183,4 +184,14 @@ test("the gate itself: no verified record → refused; another binary or a chang
   await assert.rejects(g({ find: "/opt/homebrew/bin/codex" }), /需要重新验证/);
   await fs.appendFile(bin, "# upgraded\n");
   await assert.rejects(g(), /需要重新验证/);
+});
+
+test("70 A5: the Codex task card (agentViews.js) names the Claude Code memory folder, in the same words as the confirm card", async () => {
+  const { readFileSync } = await import("node:fs");
+  const view = readFileSync(new URL("../src/web/agentViews.js", import.meta.url), "utf8");
+  const core = readFileSync(new URL("../src/core/agents.ts", import.meta.url), "utf8");
+  const scope = "只能读这个项目的文件和它在 Claude Code 里的记忆（如果有），不能改、不能联网，读不到你的其他文件";
+  assert.ok(view.includes(`Codex 在你的项目里只读：${scope}`), "the task card");
+  assert.ok(core.includes(`"只读：${scope}"`), "the confirm card");
+  assert.ok(!view.includes("只能读这个项目的文件，不能改"), "the old wording is gone");
 });

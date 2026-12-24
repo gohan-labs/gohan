@@ -681,3 +681,32 @@ test("69a §1.3: a billed run's card names the cost and needs the tick — no ti
   assert.equal((turn.pending ?? []).filter((v) => v.action === "agent_ask_confirm").length, 1, "a card");
   assert.equal(e.svc.list().length, before, "not started");
 });
+
+test("70 A4: the billing check FAILS → treated as unsure: the assistant puts up a card instead of starting; the card names it and needs no tick", async () => {
+  const e = await setup();
+  (e.svc as any).claudeBilling = async () => { throw new Error("check broke"); };
+  const reg = new Registry(); reg.register(agentConnector({ svc: e.svc, allowed: async () => [e.project] }));
+  const sessions = new Sessions();
+  const actions = new ActionService(reg, sessions, new ActionLog(path.join(e.dir, "a")), new AlwaysAllow(path.join(e.dir, "a", "always.json")));
+  const msg = (content: any[], stop: Anthropic.Message["stop_reason"]) => ({ id: "m", type: "message", role: "assistant", model: "x", content, stop_reason: stop, stop_sequence: null, usage: {} } as any as Anthropic.Message);
+  const script = [msg([{ type: "tool_use", id: "u1", name: "agent_ask", input: { project: "示例求职" } }], "tool_use"), msg([{ type: "text", text: "好。" }], "end_turn")];
+  const results: string[] = [];
+  const create: CreateMessage = async (p: any) => { const last = p.messages.at(-1); if (Array.isArray(last?.content)) for (const b of last.content) if (b.type === "tool_result") results.push(String(b.content)); return script.shift()!; };
+  const before = e.svc.list().length;
+  const as = new Assistant(new JsonWikiStore(path.join(e.dir, "wiki")), create, { model: "m", logDir: path.join(e.dir, "log"), actions,
+    agents: { allowed: async () => [e.project], start: (p: any, u: string, m: any) => e.svc.start(p, u, m), get: (id: string) => e.svc.get(id), list: () => e.svc.list(), view: (t: any) => e.svc.view(t), billing: (p: any) => e.svc.claudeBilling(p) } });
+  const s = sessions.get(undefined);
+  assert.equal(s.tainted, false);
+  const turn = await as.turn(s.id, "求职进度怎么样了", s);
+  assert.equal(e.svc.list().length, before, "not started when the billing check failed");
+  assert.match(results[0] ?? "", /confirmation card: Gohan couldn't check/);
+  const cards = (turn.pending ?? []).filter((v) => v.action === "agent_ask_confirm");
+  assert.equal(cards.length, 1, "a card");
+  assert.match(JSON.stringify(cards[0]!.preview.fields), /没能确认 Claude Code 会不会按 API 计费/);
+  assert.equal(cards[0]!.preview.ack, undefined, "no tick: an unconfirmed API source is still stopped at init");
+  // the click starts it, without apiBillingOk
+  const r = await actions.confirm(cards[0]!.id, cards[0]!.hash, s.id);
+  const t = e.svc.get((r.result as any).taskId)!;
+  assert.notEqual(t.apiBillingOk, true);
+  await until(() => e.svc.get(t.id)!.status !== "running");
+});

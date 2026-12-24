@@ -95,7 +95,7 @@ export function renderAgent(box, task) {
     box.append(ol);
   }
   const quota = task.billing ? `按 API 计费（${task.billing}）` : "用你的订阅额度"; // 69a §1.3: what init reported
-  box.append(el2("div", "foot mono", task.mode === "change" ? `Claude Code 只在单独的副本里改文件：不能运行命令、不能联网；你点了才合并 · ${quota}` : task.agent === "codex" ? "Codex 在你的项目里只读：只能读这个项目的文件，不能改、不能联网，读不到你的其他文件 · 用你的 ChatGPT 额度" : `Claude Code 在你的项目里只读：只能读文件和搜索，不能改、不能联网 · ${quota}`));
+  box.append(el2("div", "foot mono", task.mode === "change" ? `Claude Code 只在单独的副本里改文件：不能运行命令、不能联网；你点了才合并 · ${quota}` : task.agent === "codex" ? "Codex 在你的项目里只读：只能读这个项目的文件和它在 Claude Code 里的记忆（如果有），不能改、不能联网，读不到你的其他文件 · 用你的 ChatGPT 额度" /* 70 A5 */ : `Claude Code 在你的项目里只读：只能读文件和搜索，不能改、不能联网 · ${quota}`));
 }
 
 // docs/gohan/16 §4A: a relay — one agent does the request, the other reviews it; both read-only, one card at the end

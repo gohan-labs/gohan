@@ -4,7 +4,7 @@ import { execFileSync } from "node:child_process";
 import { existsSync, promises as fs } from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { AUTOSTART_LABEL, OPENER_NAME, agentPath, autostartStatus, buildAutostartPlist, defaultAutostartOpts, installAutostart, openerScript, trimServerLog, uninstallAutostart } from "../src/core/autostart";
+import { AUTOSTART_LABEL, OPENER_NAME, agentPath, isOwnOpener, removeAutostartFiles, writeOpener, autostartStatus, buildAutostartPlist, defaultAutostartOpts, installAutostart, openerScript, trimServerLog, uninstallAutostart } from "../src/core/autostart";
 import { LABEL as NIGHTLY_LABEL, realRun } from "../src/core/schedule";
 import { configuredRepoPath, requireRepoPath } from "../src/core/env";
 
@@ -98,6 +98,42 @@ test("the desktop icon compiles and removal takes it away", async () => {
   assert.ok(!existsSync(r.opener));
   assert.ok(!existsSync(r.plist));
   assert.equal(await uninstallAutostart(deps), false);
+});
+
+test("70 A8: install, the switch's off and uninstall never delete or replace a same-named Desktop item the user made", async () => {
+  const root = await tmp();
+  const run = async (cmd: string, args: string[]) => (cmd === "/bin/launchctl" ? { code: 113, out: "" } : realRun(cmd, args));
+  const desk = root + "/desk", deps = { agentsDir: root + "/agents", desktopDir: desk, run };
+  const mine = path.join(desk, OPENER_NAME);
+  // the user's own items of that name: an app of their own (osacompile, another script), a plain file, a link
+  const own = async (kind: string) => {
+    await fs.rm(mine, { recursive: true, force: true });
+    await fs.mkdir(desk, { recursive: true });
+    if (kind === "app") execFileSync("/usr/bin/osacompile", ["-o", mine, "-e", 'display dialog "my own"']);
+    else if (kind === "file") await fs.writeFile(mine, "mine");
+    else { await fs.mkdir(root + "/elsewhere", { recursive: true }); await fs.symlink(root + "/elsewhere", mine); }
+  };
+  const ops: [string, () => Promise<unknown>][] = [
+    ["install", () => installAutostart(fakeInstallOpts!, 4567, { ...deps, bootstrap: false, inUse: async () => false })],
+    ["switch off", () => removeAutostartFiles(deps)],
+    ["uninstall", () => uninstallAutostart(deps)],
+  ];
+  const fakeInstallOpts = await fakeInstall(root);
+  for (const kind of ["app", "file", "link"]) for (const [what, op] of ops) {
+    await own(kind);
+    assert.equal(await isOwnOpener(mine), false, `${kind}: not Gohan's`);
+    await op();
+    const st = await fs.lstat(mine).catch(() => null);
+    assert.ok(st, `${kind} / ${what}: the user's item is still there`);
+    if (kind === "app") assert.equal(await isOwnOpener(mine), false, `${kind} / ${what}: not replaced by Gohan's`);
+  }
+  // Gohan's own (real osacompile) is still made, recognised and removed
+  await fs.rm(mine, { recursive: true, force: true });
+  await writeOpener(4567, deps);
+  assert.equal(await isOwnOpener(mine), true);
+  await removeAutostartFiles(deps);
+  assert.ok(!existsSync(mine), "Gohan's own icon is removed");
+  await fs.rm(root, { recursive: true, force: true });
 });
 
 test("the icon opens the configured port and explains when the server is down", () => {

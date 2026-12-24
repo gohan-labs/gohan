@@ -1166,8 +1166,8 @@ async function renderNotion() {
   const head = el("div", "head");
   const title = el("h2", "", "Notion");
   title.id = "notionTitle";
-  head.append(title, el("span", `state ${s.connected ? "ok" : "off"}`, s.error ? "读不到状态" : s.connected ? `已连接「${s.workspace || "Notion"}」· 只读` : "没有连接"));
-  const nodes = [head, el("p", "muted", "连上后，Gohan 能按标题搜你的 Notion 页面并读给你（只读）。读到的内容会发给 AI 处理。")];
+  head.append(title, el("span", `state ${s.connected ? "ok" : "off"}`, s.error ? "读不到状态" : s.connected ? `已连接「${s.workspace || "Notion"}」· 读取和导出` : "没有连接"));
+  const nodes = [head, el("p", "muted", "连上后，Gohan 能按标题搜你的 Notion 页面并读给你，读到的内容会发给 AI 处理。你让它把文档导出到 Notion 时，它会新建页面（再导出同一篇就更新那一页），只改它自己建的页面；每篇文档第一次导出都会先问你。" /* 70 A14: not read-only — export writes */)];
   const alert = el("p", "alert");
   alert.setAttribute("role", "alert"); alert.hidden = true;
   if (s.connected) {

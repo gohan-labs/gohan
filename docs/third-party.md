@@ -29,7 +29,7 @@ Seven short Chinese MP3 clips, played when you have been silent for a while. The
 
 They were generated with the OpenAI API, model `gpt-4o-mini-tts`, built-in voice `onyx`. `src/web/voice-lines/PROVENANCE.md` is the authority on where they come from. It is written by the script that makes the clips and lists the service, model, voice, date, the terms relied on and a SHA-256 for each file. `npm run exp:voice-lines` on its own only shows what would be made: it reads no key, sends nothing and changes no file. `npm run exp:voice-lines -- --run` is the paid call to OpenAI that makes them. It also needs `WP1C_BUDGET_LEDGER`, the absolute path of a spending ledger JSON file (`{ "groups": { "voice-lines-1": { "capUsd": 0.5, "usedUsd": 0 } } }`); there is no default, and without it the run stops before any key is read or anything is sent. If PROVENANCE.md is missing, or a clip's SHA-256 does not match it, the clip's source is unconfirmed.
 
-**Licence: not decided yet.** The clips and their texts (`lines.json`) are meant to follow the repository's licence, but that has not been confirmed. Until this section says otherwise, do not assume that Apache-2.0 covers them.
+**Licence: Apache-2.0**, like the rest of the repository (the clips and their texts in `lines.json`). The clips are AI-generated speech (OpenAI `gpt-4o-mini-tts`, voice `onyx`), not a human recording. If you reuse them, tell your listeners that the voice is AI-generated.
 
 Gohan works without them. If a clip or `lines.json` is missing, nothing is spoken at that moment; the on-screen reminder and switching off the microphone still happen.
 

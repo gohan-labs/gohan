@@ -78,7 +78,7 @@ Some files are created so that only your macOS user can read them. Not all are: 
 
 ## Conversations
 
-Everything you say or type, and every reply, is written to one file per day in `data/assistant/`. Gohan first tries to mask passwords, keys and similar secrets in your words, in the log and in what it sends. This works by pattern and will miss things. Links found in your words are also sent as a separate list, the first 90 characters of each, again on the next turn if you give no new link. A user name, password or token inside a link reaches Anthropic unmasked.
+Everything you say or type, and every reply, is written to one file per day in `data/assistant/`. Gohan first tries to mask passwords, keys and similar secrets in your words, in the log and in what it sends. This works by pattern and will miss things. Links found in your words (up to 10 per message) are also sent as a separate numbered list, the first 90 characters of each. That list stays in the conversation's history, so it is sent again with every later turn of the conversation. In this list a user name and password inside a link (`user:pass@`) are removed, and query values that look like tokens or have names such as `token`, `key` or `signature` are replaced with `***`. In your own words, a `user:pass@` is masked too, but other tokens in a link are masked only if the general secret patterns catch them. When Gohan reads the link, it uses the original link stored on your Mac, not the masked one.
 
 These files are kept until you delete them. There is no button for it yet: delete the files for the days you want gone. Files are named by the UTC date, so one of your days can be spread over two files. Deleting one does not remove diary text already written from it.
 
@@ -184,7 +184,7 @@ There is no one-step uninstaller, and deleted data cannot be restored by Gohan. 
 
 ### Stop Gohan
 
-4. In the Gohan folder, remove the background jobs. A command for something you never installed does no harm, with one exception: `npm run autostart -- --uninstall` always deletes the item named `打开 Gohan.app` on your Desktop, the icon Gohan puts there, even if you made an item with that name yourself.
+4. In the Gohan folder, remove the background jobs. A command for something you never installed does no harm. Installing, uninstalling (`npm run autostart -- --uninstall`) and the settings switch 开机自动打开 Gohan only remove or replace the Desktop item `打开 Gohan.app` if it is the icon Gohan made (Gohan checks the icon's script for its own text). An item with that name that you made yourself is left alone; in that case Gohan puts no icon there.
 
    ```sh
    npm run nightly -- --uninstall

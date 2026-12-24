@@ -17,7 +17,7 @@ async function main() {
     return;
   }
   if (flag("--uninstall")) {
-    console.log((await uninstallAutostart()) ? "✓ 已取消开机自动运行，并移除了桌面图标。" : "本来就没有安装。");
+    console.log((await uninstallAutostart()) ? "✓ 已取消开机自动运行，并移除了 Gohan 建的桌面图标。" : "本来就没有安装。");
     return;
   }
   if (flag("--restart")) {

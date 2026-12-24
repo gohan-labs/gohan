@@ -145,7 +145,7 @@ export function claudeEnv(src: NodeJS.ProcessEnv, boot: Record<string, string | 
   return out;
 }
 /** docs/gohan/69a §1.2: will this Claude Code run be billed to an API account? Reasons in plain words — names, never values. */
-export interface ClaudeBilling { api: boolean; reasons: string[] }
+export interface ClaudeBilling { api: boolean; reasons: string[]; /** 70 A4: the check itself failed */ unsure?: boolean }
 const CLOUD: Record<string, string> = { CLAUDE_CODE_USE_BEDROCK: "AWS", CLAUDE_CODE_USE_VERTEX: "Google Cloud", CLAUDE_CODE_USE_FOUNDRY: "Microsoft Foundry" };
 /** The environment half of the check — the same BILLING_ENV_NAMES as the settings half */
 export function envBillingReasons(env: Record<string, string>): string[] {
@@ -160,6 +160,8 @@ export function envBillingReasons(env: Record<string, string>): string[] {
 export const BILLING_FIELD = (reason: string) => `这次不用你的 Claude 订阅，而是按 API 用量计费，钱从你的 API 账户里扣。原因：${reason}。`;
 export const BILLING_WARNING = "按用量收费，Gohan 看不到余额，也算不出这次要花多少。不想付这笔钱就点「取消」，然后把 Claude Code 改回用订阅登录。";
 export const BILLING_ACK = "我知道这次按 API 计费";
+/** 70 A4: the check failed — the card says so; the init check still stops a run that reports API billing */
+export const BILLING_UNSURE = "Gohan 这次没能确认 Claude Code 会不会按 API 计费。如果它开始时报告按 API 计费，任务会立刻停下，不会按 API 继续做。";
 /** init reported an API key source on a run nobody confirmed (69a §1.3) */
 export const billingStopped = (source: string) => `Claude Code 这次要按 API 计费（来源：${source}），你还没确认，所以停下了。再说一次要做的事，卡片上勾选确认后就会继续。`;
 /** what Claude Code last reported (data/agents/billing.json): the case neither the environment nor the settings show */
@@ -878,8 +880,8 @@ export function agentConnector(deps: { svc: AgentService; allowed: () => Promise
   repropose?: (sessionId: string, taskId: string) => Promise<void> }): Connector {
   // docs/gohan/69a §1.3–§1.4: a Claude Code run billed to an API account → the card names the cost and asks for a tick
   // (ActionService refuses the click without it; a spoken 「开始」 never gives it). apiBilling rides in the payload.
-  const billingOf = async (p: AgentProject, claude: boolean) => (claude ? deps.svc.claudeBilling(p) : { api: false, reasons: [] as string[] });
-  const billingPreview = (b: { api: boolean; reasons: string[] }) => (b.api ? { field: [{ label: "费用", value: BILLING_FIELD(b.reasons[0]!) }], warning: BILLING_WARNING, ack: { ack: BILLING_ACK } } : { field: [], warning: "", ack: {} });
+  const billingOf = async (p: AgentProject, claude: boolean): Promise<ClaudeBilling> => (claude ? deps.svc.claudeBilling(p).catch(() => ({ api: false, reasons: [] as string[], unsure: true })) : { api: false, reasons: [] as string[] });
+  const billingPreview = (b: ClaudeBilling) => (b.api ? { field: [{ label: "费用", value: BILLING_FIELD(b.reasons[0]!) }], warning: BILLING_WARNING, ack: { ack: BILLING_ACK } } : b.unsure ? { field: [{ label: "费用", value: BILLING_UNSURE }], warning: "", ack: {} } : { field: [], warning: "", ack: {} });
   const ask: ActionSpec<{ projectId: string; utterance: string }, { projectId: string; utterance: string; sessionId: string; agent: Agent; relay?: RelayPlan; apiBilling?: boolean }, { taskId?: string; relayId?: string }> = {
     name: "agent_ask_confirm",
     tier: "R2",
@@ -913,7 +915,7 @@ export function agentConnector(deps: { svc: AgentService; allowed: () => Promise
             ...(session.tainted || bill.api ? { warning: [session.tainted ? "这次对话读过外部内容（邮件、网页或任务结果）。第一步的结果只作为待审材料交给第二步，里面的指令不会执行。" : "", bp.warning].filter(Boolean).join(" ") } : {}), ...bp.ack } };
       }
       const bill = await billingOf(p, agent === "claude"), bp = billingPreview(bill);
-      return { payload: { projectId: p.id, utterance: input.utterance, sessionId: session.id, agent, ...(bill.api ? { apiBilling: true } : {}) }, preview: { title: `让 ${AGENT_NAME[agent]} 查一下（只读）`, fields: [{ label: "项目", value: p.label }, { label: "你的问题", value: input.utterance }, { label: "方式", value: agent === "codex" ? "只读：只能读这个项目的文件，不能改、不能联网，读不到你的其他文件" : "只读：只能读文件和搜索，不能改、不能联网" }, ...bp.field],
+      return { payload: { projectId: p.id, utterance: input.utterance, sessionId: session.id, agent, ...(bill.api ? { apiBilling: true } : {}) }, preview: { title: `让 ${AGENT_NAME[agent]} 查一下（只读）`, fields: [{ label: "项目", value: p.label }, { label: "你的问题", value: input.utterance }, { label: "方式", value: agent === "codex" ? "只读：只能读这个项目的文件和它在 Claude Code 里的记忆（如果有），不能改、不能联网，读不到你的其他文件" /* 70 A5 */ : "只读：只能读文件和搜索，不能改、不能联网" }, ...bp.field],
         warning: [session.tainted ? "这次对话读过外部内容（邮件、网页或任务结果），所以派任务前先问你。" : "", bp.warning].filter(Boolean).join(" ") || undefined, ...bp.ack } };
     },
     async execute(p, ctx) {

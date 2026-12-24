@@ -39,7 +39,7 @@ import { fakeCloudFrom, fakeDriveTransport, fakeNotionTransport } from "../core/
 import { GoogleAuth, KeychainSecrets, MemorySecrets, ensureKeychainHelper, grantedCaps, loadClient, readGrant, readAccount, linkGoogle, ITEM_LABEL, itemsOf, replaceGoogleItems, saveClientFile, hasClient, ClientFileError, ITEM_SCOPES, scopeLabel, type Grant, type GoogleItem, type SecretStore } from "../core/google";
 import { openGoogleOp, type GoogleGate, type GoogleOp } from "../core/googlePlan";
 import { fakeGoogleFrom } from "../core/fakeGoogle";
-import { connectNotion } from "../core/notionConnect";
+import { connectNotion, disconnectNotion } from "../core/notionConnect";
 import { setupSteps } from "../core/setupSteps";
 import { GCalApi, CalendarRecords, reconcileCalendar } from "../core/gcalActions";
 import { readRules } from "../core/jobTracker";
@@ -942,12 +942,16 @@ const server = http.createServer(async (req, res) => {
           return send(res, 200, JSON.stringify({ connected: true, workspace: notionWorkspace }));
         }
         case "POST /api/notion/disconnect": {
-          if (!process.env.SP_DATA_DIR) await (await notionStore()).delete("token").catch(() => {});
-          notionT = null; notionWorkspace = "";
-          if (!process.env.SP_DATA_DIR) await loadCloud();
+          // 70 A6: a failed Keychain delete is reported (still connected); otherwise the reload decides the answer
+          const real = !process.env.SP_DATA_DIR;
+          const r = await disconnectNotion({
+            ...(real ? { remove: async () => (await notionStore()).delete("token"), reload: () => loadCloud() } : {}),
+            clear: () => { notionT = null; notionWorkspace = ""; },
+            connected: () => !!notionT,
+          });
           health.invalidate(["notion"]);
           void health.refresh(true, ["notion"]);
-          return send(res, 200, JSON.stringify({ connected: false }));
+          return send(res, r.status, JSON.stringify(r.body));
         }
       }
       return send(res, 404, "{}");

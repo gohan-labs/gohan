@@ -21,7 +21,7 @@ import { createHash } from "node:crypto";
 import { listedChoice, noteListed, notePrivate, noteShown, noteTurn } from "./mailSend";
 import { buildQuery, mailRead, mailSearch, mailSearchJobs, MailInputError, type GoogleApi, type MailListShow, type MailShow } from "./mail";
 import { CloudDocs, CloudError, SERVICE_LABEL, searchAllowed } from "./cloudDocs";
-import { WebError, PER_TURN_READS, PER_TURN_PARTS, gateUrl, linksNow, noteWebTurn, noteSearch, resolveTarget, storePage, pageOf, parts as webParts, pageForModel as webPageForModel, showPage, type WebReader, type WebShow } from "./web";
+import { WebError, PER_TURN_READS, PER_TURN_PARTS, gateUrl, linkForModel, linksNow, noteWebTurn, noteSearch, resolveTarget, storePage, pageOf, parts as webParts, pageForModel as webPageForModel, showPage, type WebReader, type WebShow } from "./web";
 import { gateQuery, forModel, showFor, placeAllowed, placeLinks, PER_TURN_CALLS, searchErrorZh, type SearchService, type SourcesShow, type PlaceShow } from "./search";
 import { AsyncLocalStorage } from "node:async_hooks";
 import { SentenceRelease, restAfterEarly } from "./wp1cSpeakEarly";
@@ -791,8 +791,9 @@ export class Assistant {
       // subscriptions — and runs only on 「开始」 (a click, or the author saying it as the very next sentence: turnNow).
       // A single read task: a card only from a session that read outside content (review #7) — or when Claude Code would
       // bill an API account this time (docs/gohan/69a §1.3: the card asks for her tick first).
-      const billing = !plan && !session?.tainted && agentOf(turn.utterance) === "claude" && ag.billing ? await ag.billing(proj).catch(() => ({ api: false, reasons: [] as string[] })) : null;
-      if ((plan || session?.tainted || billing?.api) && this.opts.actions && session) {
+      const billing = !plan && !session?.tainted && agentOf(turn.utterance) === "claude" && ag.billing ? await ag.billing(proj).catch(() => ({ api: false, reasons: [] as string[], unsure: true })) : null; // 70 A4: a failed check is "unsure" — a card first, never a direct start
+      const unsure = !!billing && "unsure" in billing && billing.unsure === true;
+      if ((plan || session?.tainted || billing?.api || unsure) && this.opts.actions && session) {
         let o: Awaited<ReturnType<ActionService["propose"]>>;
         try { o = await this.opts.actions.propose(session, "agent_ask_confirm", { projectId: proj.id, utterance: turn.utterance }); }
         catch (e: any) { turn.asks = 0; return `Refused: ${String(e?.message ?? e).slice(0, 200)}`; }
@@ -801,10 +802,12 @@ export class Assistant {
           if (plan) session.relayCard = { id: o.view.id, hash: o.view.hash };
           return plan ? "Shown on screen as a card naming both steps, the project and the subscriptions they use. Not started — it starts when the author clicks 「开始」 or says 「开始」. Say so in one short sentence."
             : billing?.api ? "Shown on screen as a confirmation card: this time Claude Code would be billed to the author's API account, so the card asks them to tick that and click. Not started yet — say so in one short sentence."
+            : unsure ? "Shown on screen as a confirmation card: Gohan couldn't check this time whether Claude Code would bill the author's API account, so it asks first. Not started yet — say so in one short sentence."
             : "Shown on screen as a confirmation card (this conversation read outside content). Not started yet — say so in one short sentence.";
         }
       }
       if (plan) { turn.asks = 0; return "Refused: a relay needs the author's 「开始」 on its card, and no card could be shown. Say so in one sentence."; }
+      if (unsure) { turn.asks = 0; return "Refused: Gohan couldn't check how Claude Code would be billed this time, which needs a card first, and no card could be shown. Nothing was started. Say so in one sentence."; }
       if (billing?.api) { turn.asks = 0; return "Refused: Claude Code would be billed to the author's API account this time, which needs their tick on a card, and no card could be shown. Nothing was started. Say so in one sentence."; }
       try {
         const t = await ag.start(proj, turn.utterance, { ...(session ? { sessionId: session.id } : {}), conversationId });
@@ -1120,7 +1123,7 @@ export class Assistant {
     const said = redactText(userText).redacted; // never send a secret the author happened to say
     // the links the SERVER found in the author's words — the model picks one by number, never copies a URL (PLAN_BROWSER review 2 #9)
     const links = session ? linksNow(session) : [];
-    const linkNote = links.length ? `[Links the author gave (read_web with link = the number): ${links.map((u, i) => `${i + 1} = ${u.length > 90 ? u.slice(0, 90) + "…" : u}`).join("; ")}]` : "";
+    const linkNote = links.length ? `[Links the author gave (read_web with link = the number): ${links.map(linkForModel).map((u, i) => `${i + 1} = ${u.length > 90 ? u.slice(0, 90) + "…" : u}`).join("; ")}]` : ""; // 70 A2: no user:pass@, token-like values masked
     const blocks = [linkNote, extra?.attached ?? ""].filter(Boolean);
     history.push({ role: "user", content: blocks.length ? [{ type: "text", text: said }, ...blocks.map((text) => ({ type: "text" as const, text }))] : said });
     await this.log(conversationId, "user", said, ex);

@@ -2,6 +2,7 @@ import { appendFileSync, existsSync, mkdirSync, readFileSync, realpathSync, stat
 import os from "node:os";
 import path from "node:path";
 import { realRun } from "./schedule";
+import { OPENER_SCRIPT } from "./autostart";
 
 // docs/gohan/47 §3 (gohan-dd 11-27): where the LaunchAgents live and what runs launchctl / plutil / osacompile.
 //   real — no SP_DATA_DIR: the user's own ~/Library/LaunchAgents and the real commands (unchanged: agentsDir and
@@ -37,7 +38,8 @@ export function fakeRun(dir: string): Run {
       if (args[0] === "bootout") { writeFileSync(loadedFile, JSON.stringify(loaded().filter((l) => l !== label))); return { code: 0, out: "" }; }
       return { code: 0, out: "" };
     }
-    if (name === "osacompile") { const o = args[args.indexOf("-o") + 1]; if (o) mkdirSync(o, { recursive: true }); return { code: 0, out: "" }; }
+    // like the real one: the script's text, UTF-16BE, in Contents/Resources/Scripts/main.scpt (70 A8 tells its own icon by it)
+    if (name === "osacompile") { const o = args[args.indexOf("-o") + 1]; if (o) { const f = path.join(o, OPENER_SCRIPT); mkdirSync(path.dirname(f), { recursive: true }); writeFileSync(f, Buffer.from(args.filter((_, i) => args[i - 1] === "-e").join("\n"), "utf16le").swap16()); } return { code: 0, out: "" }; }
     if (name === "plutil") return { code: 0, out: `${args[args.length - 1]}: OK` };
     return { code: 1, out: `fake launchd: ${name} is not a known command` };
   };

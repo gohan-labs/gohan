@@ -63,7 +63,7 @@ Conversations, the diary and settings are stored on your Mac, but Gohan is not o
 
 - **Google** (Gmail, Calendar, Drive): you create your own Google OAuth client. This project does not provide a shared one. See [docs/google-setup.md](docs/google-setup.md).
 - **Notion**: paste a personal access token in settings.
-- **Claude Code and Codex** (both optional): install and sign in to the command-line version, then, in settings, allow reading for a project and tick the box that lets Gohan use your subscriptions. To let Claude Code change files, or to use Codex, also turn on 允许修改 (allow changes) for that project; this works only for Git projects. Codex is read-only and needs Apple silicon. When one agent has done its part and the other is to review it, Gohan tells you and waits: the review starts only when you click 「开始第二步」 (start step 2) on the Tasks page. Nothing starts by itself, also not after a restart.
+- **Claude Code and Codex** (both optional): install and sign in to the command-line version, then, in settings, allow reading for a project and tick the box that lets Gohan use your subscriptions. To let Claude Code change files, or to have Codex read a project, also turn on 允许修改 (allow changes) for that project; this works only for Git projects. Using Codex only to review Claude Code's work does not need 允许修改. Codex is read-only and needs Apple silicon. When one agent has done its part and the other is to review it, Gohan tells you and waits: the review starts only when you click 「开始第二步」 (start step 2) on the Tasks page. Nothing starts by itself, also not after a restart.
 
 ## Limits
 

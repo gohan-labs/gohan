@@ -336,6 +336,29 @@ export function linksNow(s: SessionState): string[] {
   const cur = b.links.filter((l) => l.turn === b.turn).flatMap((l) => l.urls);
   return cur.length ? cur : b.links.filter((l) => l.turn === b.turn - 1).flatMap((l) => l.urls);
 }
+// 70 A2: how a link the author gave is SHOWN to the model (the [Links the author gave] note, which stays in the history and
+// is sent again every turn). read_web never uses this text — it reads the server's own stored URL by number.
+const SECRETISH_NAME = /(token|secret|passw|pwd|apikey|api[_-]key|auth|signature|session|credential|ticket|^key$|^code$|^otp$|^sid$|^sig$|^x-amz-)/i;
+const tokenLike = (v: string) => v.length >= 20 && /[A-Za-z]/.test(v) && /\d/.test(v) && /^[A-Za-z0-9_\-.~+/=%]+$/.test(v);
+function maskPairs(s: string): string {
+  return s.split("&").map((pair) => {
+    const eq = pair.indexOf("=");
+    if (eq < 0) return pair;
+    const k = pair.slice(0, eq), v = pair.slice(eq + 1);
+    let name = k; try { name = decodeURIComponent(k); } catch { /* keep raw */ }
+    let val = v; try { val = decodeURIComponent(v); } catch { /* keep raw */ }
+    return v && (SECRETISH_NAME.test(name) || tokenLike(val)) ? `${k}=***` : pair;
+  }).join("&");
+}
+/** The link without `user:pass@`, with token-like query (and `#k=v` fragment) values masked as `***`. */
+export function linkForModel(raw: string): string {
+  let u: URL;
+  try { u = new URL(raw); } catch { return String(raw ?? ""); }
+  u.username = ""; u.password = "";
+  if (u.search.length > 1) u.search = maskPairs(u.search.slice(1));
+  if (u.hash.length > 1 && u.hash.includes("=")) u.hash = maskPairs(u.hash.slice(1));
+  return u.href;
+}
 /** The URL behind `{link}` or `{source}` — or why there is none. The model never supplies a URL. */
 export function resolveTarget(s: SessionState, args: Record<string, unknown>): { url: string; from: string } | { why: string } {
   if (typeof args.url === "string" && args.url) return { why: "you can't pass a URL — use link (the number of a link the author gave) or source (a search result id)" };

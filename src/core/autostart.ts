@@ -13,6 +13,12 @@ export const AUTOSTART_LABEL = "com.gohan.assistant";
 export const OPENER_NAME = "打开 Gohan.app";
 export const SERVER_LOG = "server.log";
 export const SERVER_LOG_MAX_BYTES = 10_000_000;
+/** The opener's fixed sentence when the server is down. 70 A8: it is also how Gohan knows the Desktop item is its own. */
+export const OPENER_DOWN = "Gohan 没有在运行，请联系帮你安装的人。";
+/** osacompile keeps the script's text literals as UTF-16BE inside Contents/Resources/Scripts/main.scpt (checked with
+ * /usr/bin/osacompile on macOS, 2026-12-24); every opener Gohan ever built carries OPENER_DOWN. */
+export const OPENER_SCRIPT = path.join("Contents", "Resources", "Scripts", "main.scpt");
+export const openerMark = (): Buffer => Buffer.from(OPENER_DOWN, "utf16le").swap16();
 
 export interface AutostartOpts {
   label: string;
@@ -87,7 +93,7 @@ export function openerScript(port: number): string[] {
     `try`,
     `  do shell script "/usr/bin/curl -s -o /dev/null --max-time 3 " & quoted form of pageUrl`,
     `on error`,
-    `  display dialog "Gohan 没有在运行，请联系帮你安装的人。" buttons {"好"} default button 1`,
+    `  display dialog "${OPENER_DOWN}" buttons {"好"} default button 1`,
     `  return`,
     `end try`,
     `try`,
@@ -111,6 +117,24 @@ export function portInUse(port: number): Promise<boolean> {
 interface InstallDeps { agentsDir?: string; desktopDir?: string; run?: Run; bootstrap?: boolean; inUse?: (port: number) => Promise<boolean> }
 
 const openerPath = (desktopDir?: string) => path.join(desktopDir ?? path.join(os.homedir(), "Desktop"), OPENER_NAME);
+/** 70 A8: the Desktop item is Gohan's own opener — a real folder (not a link) whose compiled script carries OPENER_DOWN.
+ * A same-named item the user made is never deleted or replaced. */
+export async function isOwnOpener(p: string): Promise<boolean> {
+  const st = await fs.lstat(p).catch(() => null);
+  if (!st?.isDirectory()) return false;
+  const scpt = path.join(p, OPENER_SCRIPT);
+  const s2 = await fs.lstat(scpt).catch(() => null);
+  if (!s2?.isFile()) return false;
+  return (await fs.readFile(scpt)).includes(openerMark());
+}
+/** Removes the Desktop opener only if it is Gohan's own; true = something of the user's was left in place. */
+async function removeOwnOpener(desktopDir?: string): Promise<{ kept: boolean }> {
+  const p = openerPath(desktopDir);
+  if (!(await fs.lstat(p).catch(() => null))) return { kept: false };
+  if (!(await isOwnOpener(p))) return { kept: true };
+  await fs.rm(p, { recursive: true, force: true });
+  return { kept: false };
+}
 const isLoaded = async (run: Run, label: string) => (await run("/bin/launchctl", ["print", `${domain()}/${label}`])).code === 0;
 
 /** Refuses when something else holds the port, which also keeps this from competing with an assistant already running here. */
@@ -148,7 +172,7 @@ export async function writeAutostartFiles(o: AutostartOpts, port: number, deps: 
 export async function writeOpener(port: number, deps: Pick<InstallDeps, "desktopDir" | "run"> = {}): Promise<string> {
   const run = deps.run ?? realRun;
   const opener = openerPath(deps.desktopDir);
-  await fs.rm(opener, { recursive: true, force: true });
+  if ((await removeOwnOpener(deps.desktopDir)).kept) return opener; // 70 A8: the user's own item of that name stays; no icon this time
   await fs.mkdir(path.dirname(opener), { recursive: true });
   const built = await run("/usr/bin/osacompile", ["-o", opener, ...openerScript(port).flatMap((l) => ["-e", l])]);
   if (built.code !== 0) throw new Error(`building the desktop icon failed: ${built.out.slice(0, 300)}`);
@@ -159,7 +183,7 @@ export const openerExists = (desktopDir?: string) => existsSync(openerPath(deskt
 /** The page's 「关」 (47 §1.2, gohan-dd 11-27): remove the plist and the desktop icon, NO bootout — the Gohan serving the
  * page may be this very job, and bootout would end it under her. Until logout launchd may still restart it after a crash. */
 export async function removeAutostartFiles(deps: Pick<InstallDeps, "agentsDir" | "desktopDir"> = {}, label = AUTOSTART_LABEL): Promise<boolean> {
-  await fs.rm(openerPath(deps.desktopDir), { recursive: true, force: true });
+  await removeOwnOpener(deps.desktopDir);
   const file = plistPath(label, deps.agentsDir);
   if (!existsSync(file)) return false;
   await fs.unlink(file);
@@ -169,7 +193,7 @@ export async function removeAutostartFiles(deps: Pick<InstallDeps, "agentsDir" |
 export async function uninstallAutostart(deps: Pick<InstallDeps, "agentsDir" | "desktopDir" | "run"> = {}, label = AUTOSTART_LABEL): Promise<boolean> {
   const run = deps.run ?? realRun;
   await run("/bin/launchctl", ["bootout", `${domain()}/${label}`]);
-  await fs.rm(openerPath(deps.desktopDir), { recursive: true, force: true });
+  await removeOwnOpener(deps.desktopDir);
   const file = plistPath(label, deps.agentsDir);
   if (!existsSync(file)) return false;
   await fs.unlink(file);
