@@ -58,7 +58,7 @@ Do this only if there is no `.env` yet, because the command would replace it. Fi
 
 ## 4. Optional: diary and automatic start
 
-Nothing is scheduled until you turn it on. Both switches are in 设置 (Settings). The setup list in settings shows the nightly diary as one of three first steps; you can leave it off, but then the list keeps counting it as a step not yet done.
+Nothing is scheduled until you turn it on. Both switches are in 设置 (Settings). The setup list in settings shows the nightly diary as optional; leaving it off does not count as a step still to do.
 
 - **每晚帮你写日记 (nightly diary)**, under 记忆 (Memory): every day at 23:00, Gohan sends that day's conversations, and the records of projects you allowed, to Anthropic and writes the diary. It also catches up on missed days, up to 7 days back but not before the day you turned it on. This uses your API credit. Use 今晚先别写 (not tonight) to leave a day out. `npm run nightly -- --undo YYYY-MM-DD` takes back what one night wrote and keeps your own edits.
 - **开机自动打开 Gohan (open at login)**, under 高级 (Advanced): starts Gohan at your next login and puts an icon on the Desktop. Turning it off also applies from the next login: it does not stop a Gohan that is already running.
@@ -99,7 +99,7 @@ With Gohan running, in a second terminal in the same folder:
 npm run doctor
 ```
 
-If you started Gohan on another port with `PORT=…` on the command line, give the doctor the same port (`PORT=4330 npm run doctor`), or put `PORT` in `.env`. Otherwise it connects to port 4321 and sends your local session token to whatever program on this Mac is listening there.
+If you started Gohan on another port with `PORT=…` on the command line, give the doctor the same port (`PORT=4330 npm run doctor`), or put `PORT` in `.env`. Otherwise it connects to port 4321. Before it sends your local session token, it checks, without the token, that the program on that port answers like Gohan; if not, it stops and reminds you of `PORT`. If you started Gohan with `SP_DATA_DIR=…`, run the doctor with the same `SP_DATA_DIR` too: it reads the session token from that folder.
 
 It lists what is working and what needs attention. `npm run doctor -- --repair` shows possible repairs and asks before it does anything.
 

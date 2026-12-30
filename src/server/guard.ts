@@ -15,6 +15,9 @@ import path from "node:path";
 // (/api/clip, /api/clip/pair) skip the cookie and check Origin + a paired token themselves, before any body is read.
 
 export const SESSION_COOKIE = "sp_session";
+/** The answer to an /api/* request without the session cookie. `npm run doctor` looks for exactly this before it sends the
+ * token (70 A7), so it never hands the token to another program listening on the port. */
+export const NO_SESSION = "no session — reload the page";
 
 export interface GuardConfig {
   port: number;
@@ -56,7 +59,7 @@ export function checkRequest(r: RequestInfo, cfg: GuardConfig): GuardResult {
   // extension with all-sites access otherwise rides on the cookie for GETs (PLAN_BROWSER review 4 #11)
   if (r.fetchSite && r.fetchSite !== "same-origin" && r.fetchSite !== "none") return { ok: false, status: 403, reason: "cross-site request" };
 
-  if (cookieValue(r.cookie, SESSION_COOKIE) !== cfg.token) return { ok: false, status: 401, reason: "no session — reload the page" };
+  if (cookieValue(r.cookie, SESSION_COOKIE) !== cfg.token) return { ok: false, status: 401, reason: NO_SESSION };
 
   if (WRITE.has(r.method)) {
     const origins = hosts.map((h) => `http://${h}`);

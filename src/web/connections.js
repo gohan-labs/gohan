@@ -1302,7 +1302,7 @@ async function renderSetup() {
   setupState = s;
   $("setup").hidden = $("tocSetup").hidden = s.complete;
   if (s.complete) { $("start").hidden = true; $("remaining").textContent = ""; }
-  $("setupLeft").textContent = s.remaining ? `还差 ${s.remaining} 步。做完的步骤会收起。` : "必做的三步都做完了。";
+  $("setupLeft").textContent = s.remaining ? `还差 ${s.remaining} 步。做完的步骤会收起。` : "必做的两步都做完了。";
   // 47 §1.1: the required steps numbered, then the optional ones under their layer (工具 / 任务) — not counted
   let n = 0;
   const item = (x) => {

@@ -6,8 +6,8 @@ launchctl / plutil / osacompile are only written to calls.jsonl — nothing is s
 python3 tests/e2e/local_setup_ui.py
 
 What it proves:
-  - a fresh install shows exactly three required steps (keys, the nightly diary, a first sentence); Claude Code / Codex and
-    the projects sit under 任务（可选）, Google under 工具（可选）, none counted in 还差 N 步;
+  - a fresh install shows exactly two required steps (keys, a first sentence), then the optional nightly diary (70 A10);
+    Claude Code / Codex and the projects sit under 任务（可选）, Google under 工具（可选）, none counted in 还差 N 步;
   - the nightly switch: on writes the same plist `npm run nightly -- --install` writes (fixed template, TMPDIR in it) and
     bootstraps it through argv; off removes it; the page state follows; the setup step follows;
   - installed from the terminal (the real CLI, same fake launchd) → the page shows it on; uninstalled there → off;
@@ -104,14 +104,15 @@ with tempfile.TemporaryDirectory(prefix="gohan-localsetup-", dir="/tmp") as tmp:
                 step = lambda sid: f'#setupSteps li[data-step="{sid}"]'
                 nsw = '[data-memory="nightly"] button[data-switch="nightly"]'
 
-                # ---- 47 §1.1: three required steps; the rest optional, by layer
+                # ---- 47 §1.1, 70 A10: two required steps; the rest optional, by layer
                 page.goto(url + "/connections")
                 page.wait_for_selector("#setup:not([hidden]) #setupSteps li")
                 required = page.eval_on_selector_all("#setupSteps li:not(.optional)", "els => els.map(e => e.dataset.step)")
-                check("first-time setup: exactly three required steps — keys, nightly diary, first sentence", required == ["keys", "nightly", "talk"], required)
-                check("还差 3 步", "还差 3 步" in page.inner_text("#setupLeft"), page.inner_text("#setupLeft"))
+                check("first-time setup: exactly two required steps — keys, first sentence", required == ["keys", "talk"], required)
+                check("还差 2 步", "还差 2 步" in page.inner_text("#setupLeft"), page.inner_text("#setupLeft"))
+                check("the nightly diary says optional", "（可选）" in page.inner_text(step("nightly")), page.inner_text(step("nightly")))
                 groups = page.eval_on_selector_all("#setupSteps ol.steps", "els => els.map(e => [e.dataset.group, [...e.querySelectorAll('li')].map(l => l.dataset.step)])")
-                check("Google under 工具; Claude Code / Codex and the projects under 任务", groups == [["core", ["keys", "nightly", "talk"]], ["tools", ["google"]], ["tasks", ["agents", "projects"]]], groups)
+                check("Google under 工具; Claude Code / Codex and the projects under 任务", groups == [["core", ["keys", "talk", "nightly"]], ["tools", ["google"]], ["tasks", ["agents", "projects"]]], groups)
                 st = page.inner_text("#setupSteps")
                 check("the optional layers are labelled", "工具（可选）" in st and "任务（可选）" in st, st)
                 check("no technical words in the checklist", all(w not in st for w in ["npm", "launchd", "安装", "终端", "API"]), st)

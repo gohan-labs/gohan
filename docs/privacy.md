@@ -16,7 +16,7 @@ Some folder and Keychain names still say "Jarvis", an earlier name of this proje
 
 | Recipient | What is sent | When | Credentials |
 | --- | --- | --- | --- |
-| Anthropic API | Your words, recent turns of the conversation, what you asked Gohan to remember about you, and the results of the tools used in that turn (diary pages, mail, calendar, documents, web pages, project records, results of agent tasks). Also, with every turn: the titles of your memory pages (projects, topics, people and so on) and of up to 30 of your documents, the folder name of each project Gohan found and whether you allowed it, your practice topics if you set up project practice, the names of pages or records it cannot read, and the date, time and time zone. Once per conversation, up to 20 of your own sentences from today's other conversations are added and then kept for the rest of that conversation | Every conversation turn | Your API key |
+| Anthropic API | Your words, recent turns of the conversation, what you asked Gohan to remember about you, and the results of the tools used in that turn (diary pages, mail, calendar, documents, web pages, project records, results of agent tasks). Also, with every turn: the titles of your memory pages (projects, topics, people and so on) and of up to 30 of your documents, the folder name of each project Gohan found and whether you allowed it, your practice topics if you set up project practice, the names of pages or records it cannot read, up to 8 current warnings from the health check (for example a broken record, the nightly diary, Google, Notion, Codex or the voice service not working), and the date, time and time zone. Also with every turn: up to 20 of your own sentences from today's other conversations, at most 1,500 characters in all. Only your words, never Gohan's replies, as they were written to the log (secrets masked as described under [Conversations](#conversations)). They are read when the conversation starts and sent again with each of its turns; if the conversation goes on past midnight, they are read again for the new day | Every conversation turn | Your API key |
 | Anthropic API | The records collected for a day, and the diary and pages they change | Each night, only after you turn on the nightly diary; also when you run it yourself | Your API key |
 | Anthropic API (web search) | A short search query. The conversation is not included | When Gohan searches the web | Your API key |
 | Anthropic API (project practice) | Excerpts of the project you configured, and your answers | When you build or practise a project topic | Your API key |
@@ -32,7 +32,9 @@ Some folder and Keychain names still say "Jarvis", an earlier name of this proje
 
 The server can send a second model request with the same content when the first one has not started answering after 6 seconds. In a conversation the second one goes to a different model by default. Both go to Anthropic, and both may be billed.
 
-When you paste a key on the settings page, Gohan makes one small request to that provider to check it. If Notion is connected, Gohan also checks the connection from time to time.
+If `ANTHROPIC_BASE_URL` was set when Gohan started, all the Anthropic API requests in the table (conversation, nightly diary, web search, project practice) go to that address instead of Anthropic, with your API key and their content. See [security-model.md](security-model.md).
+
+When you paste a key on the settings page, Gohan makes one small request to that provider to check it. The Anthropic key is always checked at `api.anthropic.com`, even when `ANTHROPIC_BASE_URL` is set. If Notion is connected, Gohan also checks the connection from time to time.
 
 ## Where data is stored
 
@@ -42,7 +44,7 @@ Unless you set `SP_DATA_DIR`, everything is in the `data/` folder inside the Goh
 | --- | --- |
 | API keys pasted on the settings page, Google and Notion sign-ins | macOS Keychain, under `gohan.providers`, `jarvis.google`, `jarvis.notion` |
 | API keys you put in `.env` yourself | `.env`, in plain text |
-| The Google OAuth client file you chose, including its client secret | `data/google/client.json`, in plain text, readable only by your macOS user |
+| The parts of the Google OAuth client file you chose that Gohan uses: the client ID, the client secret if the file has one, and Google's sign-in addresses | `data/google/client.json`, in plain text. Saved from the settings page, it is readable only by your macOS user; a file you copy there yourself keeps whatever permissions it has |
 | Conversations | `data/assistant/` |
 | Diary, project pages, collected records | `data/wiki/`, `data/nightly/`, `data/marks/` |
 | Project practice, including copies of the prompts sent | `data/projects/` |
@@ -78,7 +80,7 @@ Some files are created so that only your macOS user can read them. Not all are: 
 
 ## Conversations
 
-Everything you say or type, and every reply, is written to one file per day in `data/assistant/`. Gohan first tries to mask passwords, keys and similar secrets in your words, in the log and in what it sends. This works by pattern and will miss things. Links found in your words (up to 10 per message) are also sent as a separate numbered list, the first 90 characters of each. That list stays in the conversation's history, so it is sent again with every later turn of the conversation. In this list a user name and password inside a link (`user:pass@`) are removed, and query values that look like tokens or have names such as `token`, `key` or `signature` are replaced with `***`. In your own words, a `user:pass@` is masked too, but other tokens in a link are masked only if the general secret patterns catch them. When Gohan reads the link, it uses the original link stored on your Mac, not the masked one.
+Everything you say or type, and every reply, is written to one file per day in `data/assistant/`. Gohan first tries to mask passwords, keys and similar secrets in your words, in the log and in what it sends. This works by pattern and will miss things. Links found in your words (up to 10 per message) are also sent as a separate numbered list, the first 90 characters of each. That list stays in the conversation's history, so it is sent again with every later turn of the conversation. In this list a user name and password inside a link (`user:pass@`) are removed, and query values that look like tokens or have names such as `token`, `key` or `signature` are replaced with `***`. Your own words, as sent and as written to the log, get the same treatment: in each link, `user:pass@` is masked and those query values become `***`. The list is sent even for a link that Gohan will then refuse to read. When Gohan reads the link, it uses the original link stored on your Mac, not the masked one.
 
 These files are kept until you delete them. There is no button for it yet: delete the files for the days you want gone. Files are named by the UTC date, so one of your days can be spread over two files. Deleting one does not remove diary text already written from it.
 
@@ -121,7 +123,7 @@ There are three permissions, and all are off at first:
 2. Tick the box that lets Gohan use your **subscriptions**. With these two, Claude Code can read the project.
 3. Turn on 「允许修改」 (allow changes) for the project and confirm. This is needed before Claude Code can change files **and** before Codex can read the project. It exists only for Git projects.
 
-The tool can read files in that project and send them to its provider. Gohan also puts the messages of the project's last 25 git commits into the request, after trying to mask secrets in them. Some secret files are blocked by name. See [security-model.md](security-model.md).
+The tool can read files in that project and send them to its provider. Your request is sent with the same masking as your words in a conversation: secrets by pattern, and in links, `user:pass@` and token-like query values become `***`. This holds for a single task and for both steps of a review. Gohan also puts the messages of the project's last 25 git commits into the request, after trying to mask secrets in them. Some secret files are blocked by name. See [security-model.md](security-model.md).
 
 When a task you started from a conversation ends, its result, or the start of a long one, is added to that conversation. It then goes to the Anthropic API with your API key, also when Codex did the work.
 

@@ -359,6 +359,19 @@ export function linkForModel(raw: string): string {
   if (u.hash.length > 1 && u.hash.includes("=")) u.hash = maskPairs(u.hash.slice(1));
   return u.href;
 }
+/** 70 A2 follow-up (author 12-29): the author's own words as they go to the model and the log. In every link in the text,
+ * query (and `#k=v` fragment) values are masked exactly as in linkForModel; everything else is left as written (no
+ * re-serialising). `user:pass@` is left to redactText, which runs after this. */
+export function maskLinkParams(text: string): string {
+  const tailMask = (u: string) => {
+    const core = trimTail(u), rest = u.slice(core.length);
+    const h = core.indexOf("#"), pre = h < 0 ? core : core.slice(0, h), hash = h < 0 ? null : core.slice(h + 1);
+    const q = pre.indexOf("?"), base = q < 0 ? pre : pre.slice(0, q), query = q < 0 ? null : pre.slice(q + 1);
+    return base + (query === null ? "" : `?${maskPairs(query)}`) + (hash === null ? "" : `#${hash.includes("=") ? maskPairs(hash) : hash}`) + rest;
+  };
+  const s = String(text ?? "").replace(FULL, tailMask);
+  return s.replace(BARE, (m: string, host: string, tld: string, p: string) => p && /[?#]/.test(p) && TLDS.has(tld.toLowerCase()) ? host + tailMask(p) : m);
+}
 /** The URL behind `{link}` or `{source}` — or why there is none. The model never supplies a URL. */
 export function resolveTarget(s: SessionState, args: Record<string, unknown>): { url: string; from: string } | { why: string } {
   if (typeof args.url === "string" && args.url) return { why: "you can't pass a URL — use link (the number of a link the author gave) or source (a search result id)" };

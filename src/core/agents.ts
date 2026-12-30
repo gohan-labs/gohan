@@ -5,6 +5,7 @@ import { createHash, randomBytes } from "node:crypto";
 import os from "node:os";
 import path from "node:path";
 import { redactText } from "./redaction";
+import { maskLinkParams } from "./web";
 import { readStore, updateStore, writeJsonAtomic, type StoreOpts } from "./jsonFile";
 import { describeTable, tableDiff, type TableDiff } from "./tableDiff";
 import type { TrackerConfig } from "./jobMail";
@@ -570,7 +571,7 @@ export class AgentService extends EventEmitter {
     const codex = agent === "codex" ? await (this.o.codex ?? (() => codexGate({ dataDir: this.o.dataDir, env: agentEnv(process.env) })))().catch((e) => { throw new AgentLimitError(String(e?.message ?? e)); }) : null;
     // a relay's steps were reserved (2) when it was accepted — counted there, never twice
     if (!extra.relay && this.dayUsed(this.today()) >= this.limits.perDay) throw new AgentLimitError(`今天已经派了 ${this.limits.perDay} 个任务（上限）`);
-    const question = redactText(String(utterance ?? "").replace(/\s+/g, " ").trim()).redacted.slice(0, 2000);
+    const question = redactText(maskLinkParams(String(utterance ?? "").replace(/\s+/g, " ").trim())).redacted.slice(0, 2000); // 70 A2 follow-up (author 12-30): link tokens masked
     if (!question) throw new AgentLimitError("没有问题可以派");
     const log = review ? "" : await gitLog(project.path);
     const prompt = extra.prompt ? extra.prompt(question, log) : mode === "read" ? buildAskPrompt(question, log) : buildChangePrompt(question, log, (await readProjectConfigs(this.o.dataDir))[project.id]?.build);

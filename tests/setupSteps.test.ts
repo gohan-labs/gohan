@@ -2,8 +2,9 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { setupSteps, type SetupFacts } from "../src/core/setupSteps";
 
-// docs/gohan/21 §5.1, §21; reordered by layer in docs/gohan/47 §1.1 (author 11-27): three required steps — the keys,
-// the nightly diary, a first sentence — then 工具 (Google) and 任务 (Claude Code and Codex, the projects), all optional.
+// docs/gohan/21 §5.1, §21; reordered by layer in docs/gohan/47 §1.1 (author 11-27); 70 A10 (author 12-29): two required
+// steps — the keys, a first sentence — then the optional nightly diary, then 工具 (Google) and 任务 (Claude Code and Codex,
+// the projects), all optional.
 const ready = [{ id: "claude", label: "Claude Code", state: "ready" }, { id: "codex", label: "Codex", state: "ready" }];
 const base: SetupFacts = { missingKeys: [], nightly: { enabled: true, installed: true }, spoken: true, agents: ready, subscription: true, googleLinked: false, policy: true, projects: 3, later: false };
 const step = (s: ReturnType<typeof setupSteps>, id: string) => s.steps.find((x) => x.id === id)!;
@@ -11,17 +12,19 @@ const fresh: SetupFacts = { missingKeys: ["Anthropic", "OpenAI"], nightly: { ena
 
 test("all done: complete — the optional layers don't count", () => {
   const s = setupSteps(base);
-  assert.deepEqual(s.steps.map((x) => x.id), ["keys", "nightly", "talk", "google", "agents", "projects"]);
+  assert.deepEqual(s.steps.map((x) => x.id), ["keys", "talk", "nightly", "google", "agents", "projects"]);
   assert.deepEqual(s.steps.map((x) => x.group), ["core", "core", "core", "tools", "tasks", "tasks"]);
   assert.equal(s.remaining, 0);
   assert.equal(s.complete, true);
   assert.equal(step(s, "google").done, false);
 });
 
-test("47 §1.1: a fresh install — exactly the keys, the nightly diary and the first sentence are required", () => {
+test("70 A10: a fresh install — exactly the keys and the first sentence are required; the nightly diary is optional", () => {
   const s = setupSteps(fresh);
-  assert.deepEqual(s.steps.filter((x) => !x.optional).map((x) => x.id), ["keys", "nightly", "talk"]);
-  assert.equal(s.remaining, 3);
+  assert.equal(step(s, "nightly").optional, true, "the nightly diary is optional");
+  assert.deepEqual(s.steps.filter((x) => !x.optional).map((x) => x.id), ["keys", "talk"]);
+  assert.match(step(s, "nightly").title, /（可选）$/);
+  assert.equal(s.remaining, 2);
   assert.equal(s.complete, false);
   assert.match(step(s, "keys").line, /Anthropic、OpenAI/);
 });
@@ -39,10 +42,12 @@ test("47 §1.1: Claude Code / Codex and the projects are optional (任务) — n
   assert.match(step(s, "agents").line, /还不能用：Claude Code、Codex/);
 });
 
-test("47 §1.1: the nightly step needs the switch on AND the job really there", () => {
+test("47 §1.1: the nightly step needs the switch on AND the job really there — 70 A10: off never holds setup open", () => {
   assert.equal(step(setupSteps({ ...base, nightly: { enabled: true, installed: false } }), "nightly").done, false);
   assert.equal(step(setupSteps({ ...base, nightly: { enabled: false, installed: true } }), "nightly").done, false);
-  assert.equal(setupSteps({ ...base, nightly: { enabled: true, installed: false } }).remaining, 1);
+  const off = setupSteps({ ...base, nightly: { enabled: false, installed: false } });
+  assert.equal(off.remaining, 0, "the diary left off is not a step still to do");
+  assert.equal(off.complete, true);
   assert.equal(step(setupSteps(base), "nightly").done, true);
 });
 

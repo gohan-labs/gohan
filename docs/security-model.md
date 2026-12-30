@@ -56,7 +56,7 @@ The model can only propose an action. The server stores exactly what was propose
 | Have one agent work and the other review | Always a card. The first agent's full result goes to the other agent's provider. Codex can be the reviewer even in a project where you have not allowed Codex; it then gets the result, not the project. When the first agent is done, the review waits until you click 「开始第二步」 (start step 2) on the Tasks page |
 | A Claude Code run billed to an API account | The card says so and why, and needs a tick (我知道这次按 API 计费) before you click. Saying 「开始」 does not count. The tick is for that run only |
 
-**Nothing starts on its own.** The second step of a review, a task that waited because all slots were busy, and anything that was waiting when Gohan restarted all stop and wait for your click, however long. When you click, Gohan checks again that you still allow the project, that the subscription box is ticked, that Codex is verified, and how Claude Code will be billed.
+**Nothing starts on its own.** The second step of a review, a task that waited because all slots were busy, and anything that was waiting when Gohan restarted all stop and wait for your click, however long. The one limit: a two-agent task that is still in line for a free slot is cancelled after 15 minutes in line (say it again to start over); once a slot frees up in time, it waits for your click like the rest. When you click, Gohan checks again that you still allow the project, that the subscription box is ticked, that Codex is verified, and how Claude Code will be billed.
 
 **Outside content.** After a conversation has read mail, web pages, search results or agent output, it is marked. "Don't ask again" stops working in that conversation, and the cards return.
 

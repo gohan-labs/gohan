@@ -1,10 +1,11 @@
 // The first-time setup checklist (docs/gohan/21 §5.1, §21; reordered by layer in docs/gohan/47 §1.1, author 11-27):
-// three required steps — the keys, the nightly diary, a first sentence — then the optional ones grouped by layer
-// (工具: Google; 任务: Claude Code and Codex, the projects). Pure — the server gathers the facts, the 设置 page and the
-// home page show the result. Nothing here grants anything. Only the required steps count toward 「还差 N 步」.
+// two required steps — the keys, a first sentence — then the optional ones: the nightly diary (optional since 70 A10,
+// author 12-29: the docs say it is optional, and it spends API credit) and the mood choice in the same group, then the
+// layers (工具: Google; 任务: Claude Code and Codex, the projects). Pure — the server gathers the facts, the 设置 page and
+// the home page show the result. Nothing here grants anything. Only the required steps count toward 「还差 N 步」.
 
 export type SetupStepId = "keys" | "nightly" | "talk" | "agents" | "google" | "projects" | "memory";
-/** core = the three required steps (and the optional mood choice that belongs with the diary); tools / tasks = the layers */
+/** core = the two required steps, the optional nightly diary and the optional mood choice that belongs with it; tools / tasks = the layers */
 export type SetupGroup = "core" | "tools" | "tasks";
 export interface SetupFacts {
   /** the required keys that aren't connected yet (labels) */
@@ -39,11 +40,12 @@ export function setupSteps(f: SetupFacts): SetupState {
     { id: "keys", group: "core", title: "连上你的 AI 账号", done: keysDone, optional: false, action: "去连接", href: "#keys",
       line: keysDone ? "已连好，Gohan 能听、能想、也能说了"
         : `Gohan 用你自己的 AI 账号来听懂你的话、想回答、再读给你听。还需要连接：${f.missingKeys.join("、")}。Claude、ChatGPT 的会员不能代替这里的密钥。` },
-    { id: "nightly", group: "core", title: "每晚帮你写日记", done: nightlyDone, optional: false, action: "去打开", href: "#memory",
-      line: nightlyDone ? "开着，每天晚上 11 点写"
-        : "每天晚上 11 点，把你当天说过的话整理到「烂笔头」，第二天就能翻看。会用一点你的 AI 额度。" },
     { id: "talk", group: "core", title: "和 Gohan 说第一句话", done: f.spoken, optional: false, action: "去说一句", href: "/",
-      line: f.spoken ? "已经说过了" : "回到首页，点一下麦克风，随便说一句，比如“今天有点累”。说过的话当晚会写进日记。" },
+      line: f.spoken ? "已经说过了" : "回到首页，点一下麦克风，随便说一句，比如“今天有点累”。打开了每晚写日记的话，说过的话当晚会写进日记。" },
+    // 70 A10 (author 12-29): optional — after the required steps, not counted in 「还差 N 步」
+    { id: "nightly", group: "core", title: "每晚帮你写日记（可选）", done: nightlyDone, optional: true, action: "去打开", href: "#memory",
+      line: nightlyDone ? "开着，每天晚上 11 点写"
+        : "每天晚上 11 点，把你当天说过的话整理到「烂笔头」，第二天就能翻看。会用一点你的 AI 额度。不开也照样能用。" },
   ];
   // U7: optional, a jump only (the switch lives in 记忆); not chosen = not shown on the home page
   if (f.homeMoodAsked === false) steps.push({ id: "memory", group: "core", title: "烂笔头首页要不要显示心情（可选）", done: false, optional: true, action: "去选", href: "#memory",

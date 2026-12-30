@@ -4,6 +4,7 @@ import { randomBytes } from "node:crypto";
 import path from "node:path";
 import { readStore, updateStore, type StoreOpts } from "./jsonFile";
 import { redactText } from "./redaction";
+import { maskLinkParams } from "./web";
 import { AGENT_NAME, AgentBusyError, AgentLimitError, changeStateLine, git, QUOTA_ERROR, type Agent, type AgentProject, type AgentService, type AgentTask } from "./agents";
 import { claudeProjectsDir } from "./sources";
 import { ensurePrivateDir, isPrivateDir, REVIEW_ROOT_REFUSAL, ReviewRootError } from "./reviewRoot";
@@ -217,7 +218,7 @@ export class RelayService extends EventEmitter {
     if (this.broken) throw new AgentLimitError(`接力记录读不了（文件没动）——先修好再派`);
     if (plan.first === plan.second) throw new AgentLimitError("接力要两个不同的助手");
     await this.o.svc.assertSubscription();
-    const question = redactText(String(utterance ?? "").replace(/\s+/g, " ").trim()).redacted.slice(0, 2000);
+    const question = redactText(maskLinkParams(String(utterance ?? "").replace(/\s+/g, " ").trim())).redacted.slice(0, 2000); // 70 A2 follow-up (author 12-30): link tokens masked
     if (!question) throw new AgentLimitError("没有要做的事");
     return this.serial(async () => {
       const now = await this.allowedNow(project.id);

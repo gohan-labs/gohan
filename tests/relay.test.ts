@@ -1096,3 +1096,28 @@ test("69a §1.3 relay: billed to an API account → the relay card asks for the 
   assert.equal(two.who, "codex"); assert.ok(!two.env.includes("ANTHROPIC_API_KEY"), "Codex never does");
   assert.equal(e.svc.get(rel.tasks[1]!)!.apiBillingOk, true);
 });
+
+// docs/gohan/70 A2 follow-up (author 12-30): a token in a link's query in the author's sentence never reaches Claude Code
+// or Codex — a single task (either agent) or both steps of a relay. Proves: what the fake CLIs receive as their prompt and
+// what the task / relay records keep. Does not prove: a real CLI (neither has web access: --tools Read,Grep,Glob…).
+test("70 A2 follow-up: link tokens are masked in what a task or a relay sends to Claude Code and Codex", async () => {
+  const e = await setup();
+  const TOK = "a1B2c3D4e5F6g7H8i9J0kLmN";
+  const said = (who: string) => `${who} 看看 https://example.com/spec?ref=${TOK}&page=2 和 example.com/cb?access_token=abcdef12345 这两个链接说的需求`;
+  for (const agent of ["claude", "codex"] as const) {
+    const t = await e.svc.start(e.project, said(agent), {}, agent);
+    await until(() => e.svc.get(t.id)!.status !== "running");
+    assert.ok(!t.question.includes(TOK) && t.question.includes("https://example.com/spec?ref=***&page=2"), `${agent}: the task record keeps the masked sentence`);
+  }
+  const rel = await e.relays.start(e.project, `${said("relay")}，然后让 Codex 审一下`, { first: "claude", second: "codex" });
+  await through(e.relays, rel.id);
+  assert.equal(e.relays.get(rel.id)!.status, "done", e.relays.get(rel.id)!.error);
+  const runs = e.runLog();
+  assert.deepEqual(runs.map((r: any) => r.who), ["claude", "codex", "claude", "codex"], "two tasks, then the relay's two steps");
+  for (const r of runs) {
+    assert.ok(!JSON.stringify(r.prompt).includes(TOK), `${r.who}: no ref token in the prompt`);
+    assert.ok(!JSON.stringify(r.prompt).includes("abcdef12345"), `${r.who}: no access_token value in the prompt`);
+    assert.ok(r.prompt.includes("example.com/spec?ref=***&page=2"), `${r.who}: the link itself is still there`);
+  }
+  assert.ok(!e.relays.get(rel.id)!.question.includes(TOK), "the relay record keeps the masked sentence");
+});

@@ -21,7 +21,7 @@ import { createHash } from "node:crypto";
 import { listedChoice, noteListed, notePrivate, noteShown, noteTurn } from "./mailSend";
 import { buildQuery, mailRead, mailSearch, mailSearchJobs, MailInputError, type GoogleApi, type MailListShow, type MailShow } from "./mail";
 import { CloudDocs, CloudError, SERVICE_LABEL, searchAllowed } from "./cloudDocs";
-import { WebError, PER_TURN_READS, PER_TURN_PARTS, gateUrl, linkForModel, linksNow, noteWebTurn, noteSearch, resolveTarget, storePage, pageOf, parts as webParts, pageForModel as webPageForModel, showPage, type WebReader, type WebShow } from "./web";
+import { WebError, PER_TURN_READS, PER_TURN_PARTS, gateUrl, linkForModel, linksNow, maskLinkParams, noteWebTurn, noteSearch, resolveTarget, storePage, pageOf, parts as webParts, pageForModel as webPageForModel, showPage, type WebReader, type WebShow } from "./web";
 import { gateQuery, forModel, showFor, placeAllowed, placeLinks, PER_TURN_CALLS, searchErrorZh, type SearchService, type SourcesShow, type PlaceShow } from "./search";
 import { AsyncLocalStorage } from "node:async_hooks";
 import { SentenceRelease, restAfterEarly } from "./wp1cSpeakEarly";
@@ -1120,7 +1120,7 @@ export class Assistant {
     // the whole turn — prompt building, both log lines, the model loop, the claim guard — is one unit (§2.2)
     try {
     if (session) { session.utterance = userText; noteTurn(session, userText); noteWebTurn(session, userText); } // the reply rule's "this or the previous turn" (PLAN_EMAIL review #2); links the author gave (PLAN_BROWSER §3)
-    const said = redactText(userText).redacted; // never send a secret the author happened to say
+    const said = redactText(maskLinkParams(userText)).redacted; // never send a secret the author happened to say (70 A2 follow-up: nor a token in a link's query)
     // the links the SERVER found in the author's words — the model picks one by number, never copies a URL (PLAN_BROWSER review 2 #9)
     const links = session ? linksNow(session) : [];
     const linkNote = links.length ? `[Links the author gave (read_web with link = the number): ${links.map(linkForModel).map((u, i) => `${i + 1} = ${u.length > 90 ? u.slice(0, 90) + "…" : u}`).join("; ")}]` : ""; // 70 A2: no user:pass@, token-like values masked
